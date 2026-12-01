@@ -468,5 +468,19 @@
             if (tabNumbersInput) tabNumbersInput.value = '';
             @endif
         });
+
+document.getElementById('manual_pfr').addEventListener('input', function (e) {
+    // Оставляем только цифры и обрезаем до 11 штук
+    let digits = this.value.replace(/\D/g, '').slice(0, 11);
+    let formatted = '';
+
+    // Формируем маску 000-000-000 00
+    if (digits.length > 0) formatted += digits.slice(0, 3);
+    if (digits.length > 3) formatted += '-' + digits.slice(3, 6);
+    if (digits.length > 6) formatted += '-' + digits.slice(6, 9);
+    if (digits.length > 9) formatted += ' ' + digits.slice(9, 11);
+
+    this.value = formatted;
+});
     </script>
 </x-layouts.app-with-sidebar>
