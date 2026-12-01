@@ -62,6 +62,84 @@
                 </colgroup>';
             @endphp
 
+            <form id="requestsFilterForm" method="GET" action="{{ route('requests.index') }}"></form>
+
+            <script>
+                let reqFilterTimer = null;
+
+                function fetchFilteredRequests(customUrl = null) {
+                    const url = customUrl ? new URL(customUrl, window.location.origin) : new URL(window.location.pathname, window.location.origin);
+                    let hasActiveFilters = false;
+
+                    if (!customUrl) {
+                        const currentParams = new URLSearchParams(window.location.search);
+                        if (currentParams.get('per_page')) {
+                            url.searchParams.set('per_page', currentParams.get('per_page'));
+                        }
+
+                        document.querySelectorAll('.req-filter-control').forEach(el => {
+                            const key = el.dataset.filter;
+                            const val = el.value.trim();
+                            if (val !== '') {
+                                url.searchParams.set(key, val);
+                                hasActiveFilters = true;
+                            }
+                        });
+                    } else {
+                        document.querySelectorAll('.req-filter-control').forEach(el => {
+                            if (el.value.trim() !== '') hasActiveFilters = true;
+                        });
+                    }
+
+                    const resetBtn = document.getElementById('resetReqFilters');
+                    if (resetBtn) {
+                        resetBtn.style.display = hasActiveFilters ? 'inline-flex' : 'none';
+                    }
+
+                    window.history.replaceState({}, '', url.toString());
+
+                    fetch(url.toString(), {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                    .then(res => res.text())
+                    .then(html => {
+                        const doc = new DOMParser().parseFromString(html, 'text/html');
+                        const newBody = doc.getElementById('requests-table-body');
+                        const newPagination = doc.getElementById('requests-pagination');
+
+                        if (newBody && document.getElementById('requests-table-body')) {
+                            document.getElementById('requests-table-body').innerHTML = newBody.innerHTML;
+                        }
+                        if (newPagination && document.getElementById('requests-pagination')) {
+                            document.getElementById('requests-pagination').innerHTML = newPagination.innerHTML;
+                        }
+                    })
+                    .catch(err => console.error('Ошибка реактивного поиска заявок:', err));
+                }
+
+                function resetRequestFilters() {
+                    document.querySelectorAll('.req-filter-control').forEach(el => {
+                        el.value = '';
+                    });
+                    fetchFilteredRequests();
+                }
+
+                document.addEventListener('DOMContentLoaded', () => {
+                    document.querySelectorAll('.req-filter-control').forEach(el => {
+                        if (el.tagName === 'SELECT' || el.type === 'date') {
+                            el.addEventListener('change', () => fetchFilteredRequests());
+                        } else {
+                            el.addEventListener('input', () => {
+                                clearTimeout(reqFilterTimer);
+                                reqFilterTimer = setTimeout(() => fetchFilteredRequests(), 350);
+                            });
+                        }
+                    });
+                });
+            </script>
+
+
+
             <!-- 1. Шапка таблицы на сером фоне -->
             <table class="suzipo-table-head">
                 {!! $reqColGroup !!}
@@ -80,13 +158,59 @@
                         <th>Создана</th>
                         <th style="text-align: center;">Действия</th>
                     </tr>
+                    <tr>
+                        <th></th>
+                        <th style="padding: 4px 6px;">
+                            <select data-filter="status" class="suzipo-field req-filter-control" style="height: 30px; padding: 2px 6px !important; font-size: 12px;">
+                                <option value="">Все</option>
+                                <option value="created" {{ request('status') === 'created' ? 'selected' : '' }}>Создана</option>
+                                <option value="sent" {{ request('status') === 'sent' ? 'selected' : '' }}>Отправлена</option>
+                                <option value="in_progress" {{ request('status') === 'in_progress' ? 'selected' : '' }}>В работе</option>
+                                <option value="urpedit" {{ request('status') === 'urpedit' ? 'selected' : '' }}>На доработке</option>
+                                <option value="accepted" {{ request('status') === 'accepted' ? 'selected' : '' }}>Принята</option>
+                                <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Отклонена</option>
+                            </select>
+                        </th>
+                        <th style="padding: 4px 6px;">
+                            <select data-filter="one_time" class="suzipo-field req-filter-control" style="height: 30px; padding: 2px 6px !important; font-size: 12px;">
+                                <option value="">Все</option>
+                                <option value="1" {{ request('one_time') === '1' ? 'selected' : '' }}>Да</option>
+                                <option value="0" {{ request('one_time') === '0' ? 'selected' : '' }}>Нет</option>
+                            </select>
+                        </th>
+                        <th style="padding: 4px 6px;">
+                            <input type="date" data-filter="start_date" value="{{ request('start_date') }}" class="suzipo-field req-filter-control" style="height: 30px; padding: 2px 6px !important; font-size: 11px;">
+                        </th>
+                        <th style="padding: 4px 6px;">
+                            <input type="date" data-filter="end_date" value="{{ request('end_date') }}" class="suzipo-field req-filter-control" style="height: 30px; padding: 2px 6px !important; font-size: 11px;">
+                        </th>
+                        <th style="padding: 4px 6px;">
+                            <input type="text" data-filter="course" value="{{ request('course') }}" placeholder="Поиск курса..." class="suzipo-field req-filter-control" style="height: 30px; padding: 2px 8px !important; font-size: 12px;">
+                        </th>
+                        <th style="padding: 4px 6px;">
+                            <input type="text" data-filter="provider" value="{{ request('provider') }}" placeholder="Поиск провайдера..." class="suzipo-field req-filter-control" style="height: 30px; padding: 2px 8px !important; font-size: 12px;">
+                        </th>
+                        <th style="padding: 4px 6px;">
+                            <input type="text" data-filter="author" value="{{ request('author') }}" placeholder="Поиск автора..." class="suzipo-field req-filter-control" style="height: 30px; padding: 2px 8px !important; font-size: 12px;">
+                        </th>
+                        <th style="padding: 4px 6px;">
+                            <input type="date" data-filter="created_date" value="{{ request('created_date') }}" class="suzipo-field req-filter-control" style="height: 30px; padding: 2px 6px !important; font-size: 11px;">
+                        </th>
+                        <th style="padding: 4px 14px 4px 6px; text-align: right;">
+                            <button type="button" id="resetReqFilters" onclick="resetRequestFilters()"
+                                    style="display: {{ request()->hasAny(['status', 'one_time', 'start_date', 'end_date', 'course', 'provider', 'author', 'created_date']) ? 'inline-flex' : 'none' }}; align-items: center; justify-content: center; height: 28px; padding: 0 8px; border-radius: 8px; background-color: rgba(239, 68, 68, 0.12); color: #EF4444; border: none; font-size: 11px; font-weight: 600; cursor: pointer;">
+                                Сброс
+                            </button>
+                        </th>
+                    </tr>
+
                 </thead>
             </table>
             <!-- 2. Внутренний блок строк -->
             <div class="suzipo-table-body-box">
                 <table class="suzipo-table-body">
                     {!! $reqColGroup !!}
-                    <tbody>
+                    <tbody id="requests-table-body">
                         @forelse($requests as $request)
                         <tr style="text-align: center;">
                             <td style="text-align: center;">
@@ -225,7 +349,7 @@
                     ->sort()
                     ->values();
             @endphp
-            <div style="display: flex; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 10px 8px 10px 16px; min-height: 56px; gap: 16px; font-size: 14px; color: var(--table-row-text); box-sizing: border-box;">
+            <div id="requests-pagination" style="display: flex; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 10px 8px 10px 16px; min-height: 56px; gap: 16px; font-size: 14px; color: var(--table-row-text); box-sizing: border-box;">
                 @php
                     $allLimits = array(10, 25, 50, 100);
                     $availableLimits = array();

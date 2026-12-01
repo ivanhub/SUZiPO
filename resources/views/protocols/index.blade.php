@@ -20,26 +20,17 @@
 
         <!-- Панель вкладок и кнопка выгрузки -->
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; flex-wrap: wrap;">
-                <div style="display: flex; align-items: center; gap: 22px; flex-wrap: wrap;">
-                <span @click="switchTab('all')" class="suzipo-tab-item" :class="{ 'active': activeTab === 'all' }">
-                    Все протоколы <span style="font-size: 11px; color: var(--text-secondary);">({{ $totalCount ?? 0 }})</span>
-                </span>
-                <span @click="switchTab('1')" class="suzipo-tab-item" :class="{ 'active': activeTab === '1' }">
-                    Активные <span style="font-size: 11px; color: var(--text-secondary);">({{ \Illuminate\Support\Arr::get($counts ?? [], 1, 0) }})</span>
-                </span>
-                <span @click="switchTab('0')" class="suzipo-tab-item" :class="{ 'active': activeTab === '0' }">
-                    Черновики <span style="font-size: 11px; color: var(--text-secondary);">({{ \Illuminate\Support\Arr::get($counts ?? [], 0, 0) }})</span>
-                </span>
-                <span @click="switchTab('4')" class="suzipo-tab-item" :class="{ 'active': activeTab === '4' }">
-                    Завершённые <span style="font-size: 11px; color: var(--text-secondary);">({{ \Illuminate\Support\Arr::get($counts ?? [], 4, 0) }})</span>
-                </span>
-                <span @click="switchTab('2')" class="suzipo-tab-item" :class="{ 'active': activeTab === '2' }">
-                    Просроченные <span style="font-size: 11px; color: var(--text-secondary);">({{ \Illuminate\Support\Arr::get($counts ?? [], 2, 0) }})</span>
-                </span>
-                <span @click="switchTab('3')" class="suzipo-tab-item" :class="{ 'active': activeTab === '3' }">
-                    Отменённые <span style="font-size: 11px; color: var(--text-secondary);">({{ \Illuminate\Support\Arr::get($counts ?? [], 3, 0) }})</span>
-                </span>
-            </div>
+                <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+                    <span @click="switchTab('all')" class="suzipo-tab-item" :class="{ 'active': activeTab === 'all' }">
+                        Все протоколы <span style="font-size: 11px; color: var(--text-secondary);">({{ $totalCount ?? 0 }})</span>
+                    </span>
+                    @foreach(config('protocols.labels') as $code => $label)
+                        <span @click="switchTab('{{ $code }}')" class="suzipo-tab-item" :class="{ 'active': activeTab === '{{ $code }}' }">
+                            {{ $label }} <span style="font-size: 11px; color: var(--text-secondary);">({{ \Illuminate\Support\Arr::get($counts ?? [], $code, 0) }})</span>
+                        </span>
+                    @endforeach
+                </div>
+
 
             <button type="button" @click="isDownloadModalOpen = true"
                     style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; font-size: 12px; font-weight: 500; color: var(--text-primary); cursor: pointer; margin-bottom: 8px;">
@@ -376,7 +367,11 @@
             isEditOpen: false,
             isDownloadModalOpen: false,
             editData: {},
-            activeTab: 'all',
+            activeTab: (() => {
+                const map = @json(config('protocols.map'));
+                const urlStatus = new URLSearchParams(window.location.search).get('status');
+                return (urlStatus && map[urlStatus]) ? map[urlStatus] : 'all';
+            })(),
             searchId: '',
             searchStatus: '',
             searchProtNum: '',
