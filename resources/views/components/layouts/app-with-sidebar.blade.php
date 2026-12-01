@@ -98,7 +98,6 @@
                     <div style="margin: 4px 0; border-top: 1px solid var(--border-color);"></div>
                     <a href="{{ route('directories.courses.index') }}" class="suzipo-nav-dropdown-link">Курсы</a>
                     <a href="{{ route('directories.providers.index') }}" class="suzipo-nav-dropdown-link">Провайдеры (УЦ)</a>
-                    <a href="{{ route('all-users-sap.index') }}" class="suzipo-nav-dropdown-link">Сотрудники (SAP)</a>
                     <a href="{{ route('directories.teachers.index') }}" class="suzipo-nav-dropdown-link">Преподаватели</a>
                     <a href="{{ route('directories.curators.index') }}" class="suzipo-nav-dropdown-link">Кураторы</a>
                     <a href="{{ route('directories.audiences.index') }}" class="suzipo-nav-dropdown-link">Аудитории</a>
