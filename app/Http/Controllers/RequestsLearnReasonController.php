@@ -13,13 +13,13 @@ class RequestsLearnReasonController extends Controller
     {
         $search = $request->input('search');
         
-        $reasons = RequestsLearnReason::when($search, function ($query, $search) {
+    $learnReasons = RequestsLearnReason::when($search, function ($query, $search) {
             return $query->whereRaw('LOWER("name") LIKE ?', ['%' . mb_strtolower($search) . '%']);
         })
         ->orderBy('name')
         ->paginate(20);
 
-        return view('directories.learn-reasons.index', compact('reasons'));
+        return view('directories.learn-reasons.index', compact('learnReasons'));
     }
 
     public function create(): View
