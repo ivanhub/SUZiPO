@@ -59,7 +59,6 @@
                     <button type="button" @click="isDownloadModalOpen = false" style="margin-left: auto; border: none; background: none; font-size: 22px; color: var(--text-secondary); cursor: pointer; line-height: 1; padding: 0;">&times;</button>
                 </div>
                 <form action="{{ route('protocols.export-excel', '') }}" method="GET" style="padding: 20px; display: flex; flex-direction: column; gap: 16px;">
-                    <input type="hidden" name="protocol_id" value="{{ $protocol->prot_id ?? $protocol->id ?? '' }}">
                     <div>
                         <label style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-primary); font-size: 12px;">Тип формируемого отчета:</label>
                         <div style="display: flex; gap: 16px; background: var(--bg-surface); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border-color);">
@@ -108,19 +107,93 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label class="suzipo-label" style="color: var(--text-primary); font-weight: 600;">Выберите итоговый протокол: <span style="color: #EF4444;">*</span></label>
-                        <select name="protocol_id" x-model="protocolId" required class="suzipo-field">
-                            <option value="">— Нажмите для выбора записи —</option>
-                            <template x-for="p in filteredProtocols" :key="p.prot_id">
-                                <option :value="p.prot_id" x-text="`Протокол № ${p.prot_num} (ID: ${p.prot_id})`"></option>
-                            </template>
-                        </select>
+                                        <div x-data="{
+                            protoDropOpen: false,
+                            protoSearch: '',
+                            get visibleProtocols() {
+                                const q = this.protoSearch.trim().toLowerCase();
+                                const matched = q
+                                    ? filteredProtocols.filter(p =>
+                                        String(p.prot_num || '').toLowerCase().includes(q) ||
+                                        String(p.prot_id || '').includes(q)
+                                      )
+                                    : filteredProtocols;
+                                return matched.slice(0, 10);
+                            },
+                            get totalMatchedCount() {
+                                const q = this.protoSearch.trim().toLowerCase();
+                                return q
+                                    ? filteredProtocols.filter(p =>
+                                        String(p.prot_num || '').toLowerCase().includes(q) ||
+                                        String(p.prot_id || '').includes(q)
+                                      ).length
+                                    : filteredProtocols.length;
+                            },
+                            get selectedProtocolLabel() {
+                                if (!protocolId) return '';
+                                const found = filteredProtocols.find(p => String(p.prot_id) === String(protocolId));
+                                return found ? `Протокол № ${found.prot_num} (ID: ${found.prot_id})` : '';
+                            }
+                         }"
+                         style="position: relative;">
 
-                        <div x-show="filteredProtocols.length === 0" style="font-size: 12px; color: #EF4444; margin-top: 8px; text-align: center; font-weight: 500; padding: 8px; background: rgba(239, 68, 68, 0.1); border-radius: 8px;">
+                        <label class="suzipo-label" style="color: var(--text-primary); font-weight: 600;">
+                            Выберите итоговый протокол: <span style="color: #EF4444;">*</span>
+                        </label>
+                        <input type="hidden" name="protocol_id" :value="protocolId">
+
+                        <!-- Поле-триггер -->
+                        <div @click="if (filteredProtocols.length > 0) { protoDropOpen = !protoDropOpen; if (protoDropOpen) $nextTick(() => $refs.protoSearchInput?.focus()); }"
+                             class="suzipo-field"
+                             style="cursor: pointer; min-height: 40px; display: flex; align-items: center; justify-content: space-between;">
+                            <span x-text="selectedProtocolLabel || '— Нажмите для выбора записи —'"
+                                  :style="!selectedProtocolLabel ? 'color: var(--text-secondary);' : 'color: var(--text-primary); font-weight: 500;'"></span>
+                            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color: var(--text-secondary); flex-shrink: 0;">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+
+                        <!-- Выпадающий список с поиском (макс. 10 строк) -->
+                        <div x-show="protoDropOpen" @click.away="protoDropOpen = false" x-cloak
+                             style="position: absolute; left: 0; right: 0; bottom: calc(100% + 4px); background-color: var(--bg-page); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.22); z-index: 60; overflow: hidden;">
+                            <div style="padding: 8px; border-bottom: 1px solid var(--border-color); background-color: var(--bg-surface);">
+                                <input type="text"
+                                       x-ref="protoSearchInput"
+                                       x-model="protoSearch"
+                                       placeholder="Поиск по номеру протокола или ID..."
+                                       class="suzipo-field"
+                                       style="background-color: var(--bg-page) !important; padding: 7px 10px !important;"
+                                       @click.stop>
+                            </div>
+
+                            <div style="max-height: 240px; overflow-y: auto;">
+                                <template x-for="p in visibleProtocols" :key="p.prot_id">
+                                    <div @click="protocolId = p.prot_id; protoDropOpen = false"
+                                         style="padding: 9px 12px; cursor: pointer; font-size: 13px; border-bottom: 1px solid var(--border-color); color: var(--text-primary); display: flex; justify-content: space-between; align-items: center;"
+                                         :style="String(protocolId) === String(p.prot_id) ? 'background-color: rgba(255, 209, 0, 0.22); font-weight: 600;' : ''">
+                                        <span x-text="`Протокол № ${p.prot_num}`"></span>
+                                        <span style="font-size: 11px; color: var(--text-secondary);" x-text="`ID: ${p.prot_id}`"></span>
+                                    </div>
+                                </template>
+
+                                <div x-show="visibleProtocols.length === 0"
+                                     style="padding: 14px; text-align: center; font-size: 12px; color: var(--text-secondary);">
+                                    Ничего не найдено по запросу
+                                </div>
+                            </div>
+
+                            <div x-show="totalMatchedCount > 10"
+                                 style="padding: 6px 12px; background-color: var(--bg-surface); border-top: 1px solid var(--border-color); font-size: 11px; color: var(--text-secondary); text-align: center;">
+                                Показаны последние 10 из <strong x-text="totalMatchedCount"></strong>. Уточните номер в поиске.
+                            </div>
+                        </div>
+
+                        <div x-show="filteredProtocols.length === 0"
+                             style="font-size: 12px; color: #EF4444; margin-top: 8px; text-align: center; font-weight: 500; padding: 8px; background: rgba(239, 68, 68, 0.1); border-radius: 8px;">
                             ⚠️ Записи с такими параметрами отбора не найдены
                         </div>
                     </div>
+
 
                     <div style="margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 12px;">
                         <button type="button" @click="isDownloadModalOpen = false" class="btn-suzipo-cancel">Отмена</button>

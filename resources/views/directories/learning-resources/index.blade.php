@@ -5,7 +5,7 @@
     createRoute="directories.learning-resources.create"
     createLabel="+ Добавить ресурс"
     searchPlaceholder="Поиск..."
-    :items="$learningResources"
+    :items="$learningResources ?? $resources ?? $items"
     editRoute="directories.learning-resources.edit"
     destroyRoute="directories.learning-resources.destroy"
     emptyText="Записей не найдено"

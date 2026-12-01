@@ -69,8 +69,7 @@
                 </a>
             </div>
         </div>
-
-        <!-- Двухслойная таблица Figma -->
+        
         <div class="suzipo-table-shell">
             <table class="suzipo-table-head">
                 <colgroup>
