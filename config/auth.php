@@ -61,17 +61,43 @@ return [
     |
     */
 
-    'providers' => [
-        'users' => [
-            'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', User::class),
-        ],
+//    'providers' => [
+//        'users' => [
+//            'driver' => 'eloquent',
+//            'model' => env('AUTH_MODEL', User::class),
+//        ],
 
         // 'users' => [
         //     'driver' => 'database',
         //     'table' => 'users',
         // ],
+//    ],
+
+
+'providers' => [
+    'users' => [
+        'driver' => 'ldap',
+        'model' => LdapRecord\Models\ActiveDirectory\User::class,
+        'rules' => [],
+        'scopes' => [],
+        'database' => [
+            'model' => App\Models\User::class,
+            'sync_passwords' => false,
+            'sync_attributes' => [
+                'name' => 'cn',
+                'email' => 'mail',
+                'department' => 'department',
+                'position' => 'title',
+            ],
+        ],
+        // Разрешаем вход для старых локальных пользователей из таблицы users
+        'fallback' => [
+            'username' => 'email',
+            'password' => 'password',
+        ],
     ],
+],
+
 
     /*
     |--------------------------------------------------------------------------
