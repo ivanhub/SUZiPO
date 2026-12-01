@@ -42,18 +42,13 @@
 
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px;">
                 @foreach($group['items'] as $dir)
-                <!-- хайд -->
-                @continue(in_array($dir['name'], $disabledDirectories, true) || in_array($dir['route'] ?? '', $disabledDirectories, true))
-                @php
-                    $url = \Illuminate\Support\Facades\Route::has($dir['route']) ? route($dir['route']) : '#';
-                    $searchStr = mb_strtolower($dir['name'] . ' ' . $dir['desc'], 'UTF-8');
-                @endphp
+                
                 <!-- Неактив -->
-                <!-- @php
+                @php
                     $isDisabled = in_array($dir['name'], $disabledDirectories, true) || in_array($dir['route'] ?? '', $disabledDirectories, true);
                     $url = (!$isDisabled && \Illuminate\Support\Facades\Route::has($dir['route'])) ? route($dir['route']) : '#';
                     $searchStr = mb_strtolower($dir['name'] . ' ' . $dir['desc'], 'UTF-8');
-                @endphp -->
+                @endphp
 
                 @if($isDisabled)
                     <!-- Неактивная карточка -->

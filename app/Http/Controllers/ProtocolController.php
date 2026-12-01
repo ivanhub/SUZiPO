@@ -25,9 +25,19 @@ class ProtocolController extends Controller
             'editor'
         ]);
 
-        if ($request->filled('activeTab') && $request->activeTab !== 'all') {
-            $query->where('prot_status', $request->activeTab);
+        $statusMap = config('protocols.map');
+
+        $activeTab = $request->input('activeTab');
+
+        if ((!$activeTab || $activeTab === 'all') && $request->filled('status')) {
+            $statusKey = mb_strtolower(trim($request->input('status')));
+            $activeTab = $statusMap[$statusKey] ?? $statusKey;
         }
+
+        if ($activeTab !== null && $activeTab !== '' && $activeTab !== 'all') {
+            $query->where('prot_status', $activeTab);
+        }
+
 
         if ($request->filled('searchId')) {
             $query->where('prot_id', $request->searchId);

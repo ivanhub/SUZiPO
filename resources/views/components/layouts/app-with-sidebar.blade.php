@@ -72,13 +72,15 @@
                     Протоколы
                 </a>
                 <div x-show="open" x-cloak class="suzipo-nav-dropdown">
-                    <a href="{{ route('protocols.index', ['status' => 'draft']) }}" class="suzipo-nav-dropdown-link">Черновик</a>
-                    <a href="{{ route('protocols.index', ['status' => 'rejected']) }}" class="suzipo-nav-dropdown-link">Отвергнутые</a>
-                    <a href="{{ route('protocols.index', ['status' => 'pending']) }}" class="suzipo-nav-dropdown-link">На утверждении</a>
-                    <a href="{{ route('protocols.index', ['status' => 'approved']) }}" class="suzipo-nav-dropdown-link">Принятые</a>
-                    <a href="{{ route('protocols.index', ['status' => 'trash']) }}" class="suzipo-nav-dropdown-link" style="color: var(--text-secondary);">Корзина</a>
-                    <a href="{{ route('protocols.index', ['status' => 'archive']) }}" class="suzipo-nav-dropdown-link" style="color: var(--text-secondary);">Архив</a>
-                </div>
+                    <a href="{{ route('protocols.index') }}" class="suzipo-nav-dropdown-link">Все протоколы</a>
+                    <div style="margin: 4px 0; border-top: 1px solid var(--border-color);"></div>
+                        @foreach(config('protocols.map') as $slug => $code)
+                            <a href="{{ route('protocols.index', ['status' => $slug]) }}" class="suzipo-nav-dropdown-link">
+                                {{ config("protocols.labels.$code") }}
+                            </a>
+                        @endforeach
+                    </div>
+
             </div>
 
             <!-- Программы -->

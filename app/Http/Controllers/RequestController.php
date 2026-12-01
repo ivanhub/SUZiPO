@@ -29,48 +29,81 @@ use Carbon\CarbonPeriod;
 class RequestController extends Controller
 {
 
-    public function index(\Illuminate\Http\Request $httpRequest): View
+        public function index(\Illuminate\Http\Request $httpRequest): View
     {
-        // Маппинг английских статусов (из URL) на русские (в БД)
+        // Маппинг английских статусов (из URL или фильтра) на значения в БД
         $statusMap = [
-            'created' => 'Создана',
-            'sent' => 'Отправлена',
-            'in_progress' => 'in_progress', // если в БД уже используется английский
-            'urpedit' => 'urpedit',         // если в БД уже используется английский
-            'accepted' => 'accepted',
-            'rejected' => 'rejected',
+            'created'     => 'Создана',
+            'sent'        => 'Отправлена',
+            'in_progress' => 'in_progress',
+            'urpedit'     => 'urpedit',
+            'accepted'    => 'accepted',
+            'rejected'    => 'rejected',
         ];
 
         $statusFilter = $httpRequest->get('status');
+        $status = $statusMap[$statusFilter] ?? $statusFilter;
 
-        // Маппим английский на русский
-        $status = $statusMap[$statusFilter] ?? null;
-
-        // Если статус не найден в мапе - используем как есть
-        if (!$status && $statusFilter) {
-            $status = $statusFilter;
-        }
-
-        $perPage = (int) request()->input('per_page', 10);
+        $perPage = (int) $httpRequest->input('per_page', 10);
         if (!in_array($perPage, [10, 25, 50, 100], true)) {
             $perPage = 10;
         }
 
+        $upper = 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        $lower = 'абвгдеёжзийклмнопрстуфхцчшщъыьэюяabcdefghijklmnopqrstuvwxyz';
+
         $requests = RequestModel::with(['user', 'provider', 'course', 'city'])
             ->withCount('employees')
             ->when($status, function ($query, $status) {
+                if ($status === 'Создана') {
+                    return $query->whereIn('status', ['Создана', 'created']);
+                }
+                if ($status === 'Отправлена') {
+                    return $query->whereIn('status', ['Отправлена', 'sent']);
+                }
                 return $query->where('status', $status);
             })
+            ->when($httpRequest->filled('one_time'), function ($query) use ($httpRequest) {
+                return $query->where('one_time', $httpRequest->input('one_time') === '1');
+            })
+            ->when($httpRequest->filled('start_date'), function ($query) use ($httpRequest) {
+                return $query->whereDate('start_date', $httpRequest->input('start_date'));
+            })
+            ->when($httpRequest->filled('end_date'), function ($query) use ($httpRequest) {
+                return $query->whereDate('end_date', $httpRequest->input('end_date'));
+            })
+            ->when($httpRequest->filled('created_date'), function ($query) use ($httpRequest) {
+                return $query->whereDate('created_at', $httpRequest->input('created_date'));
+            })
+            ->when($httpRequest->filled('course'), function ($query) use ($httpRequest, $upper, $lower) {
+                $needle = mb_strtolower(trim($httpRequest->input('course')), 'UTF-8');
+                return $query->whereHas('course', function ($sub) use ($upper, $lower, $needle) {
+                    $sub->whereRaw("TRANSLATE(CAST(course AS TEXT), '{$upper}', '{$lower}') LIKE ?", ["%{$needle}%"]);
+                });
+            })
+            ->when($httpRequest->filled('provider'), function ($query) use ($httpRequest, $upper, $lower) {
+                $needle = mb_strtolower(trim($httpRequest->input('provider')), 'UTF-8');
+                return $query->whereHas('provider', function ($sub) use ($upper, $lower, $needle) {
+                    $sub->whereRaw("TRANSLATE(CAST(name AS TEXT), '{$upper}', '{$lower}') LIKE ?", ["%{$needle}%"]);
+                });
+            })
+            ->when($httpRequest->filled('author'), function ($query) use ($httpRequest, $upper, $lower) {
+                $needle = mb_strtolower(trim($httpRequest->input('author')), 'UTF-8');
+                return $query->whereHas('user', function ($sub) use ($upper, $lower, $needle) {
+                    $sub->whereRaw("TRANSLATE(CAST(name AS TEXT), '{$upper}', '{$lower}') LIKE ?", ["%{$needle}%"]);
+                });
+            })
+            ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
 
+        $providers = RequestsProvider::orderBy('name')->get();
+        $courses = RequestsCourse::orderBy('course')->get();
+        $users = \App\Models\User::orderBy('name')->get();
 
-    $providers = RequestsProvider::orderBy('name')->get();
-    $courses = RequestsCourse::orderBy('course')->get();
-    $users = \App\Models\User::orderBy('name')->get();
-//        return view('requests.index', compact('requests'));
         return view('requests.index', compact('requests', 'providers', 'courses', 'users'));
     }
+
 
 private function getEnglishStatus(string $russianStatus): string
 {
