@@ -18,8 +18,24 @@
                 </svg>
             </div>
         </div>
+        @php
+            $disabledDirectories = [
+                'Направления обучения',
+                'Виды подготовки',
+                'Авторы курсов',
+                'Подразделения',
+                'Квалификации',
+                'Категории персонала',
+                'Договоры',
+                'Приказы / Распоряжения',
+                'Распределение затрат',
+                'Причины обучения',
+                'Причины отклонения',
+                'Виды отсутствия',
+                'Виды оценки обучения'
+            ];
+        @endphp
 
-        <!-- Группы карточек справочников -->
         @foreach($groups as $group)
         <div style="margin-bottom: 28px;"
              x-show="search === '' || Array.from($el.querySelectorAll('[data-dir-card]')).some(el => el.dataset.search.includes(search.toLowerCase()))">
@@ -27,38 +43,70 @@
 
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px;">
                 @foreach($group['items'] as $dir)
+                <!-- хайд -->
+                @continue(in_array($dir['name'], $disabledDirectories, true) || in_array($dir['route'] ?? '', $disabledDirectories, true))
                 @php
                     $url = \Illuminate\Support\Facades\Route::has($dir['route']) ? route($dir['route']) : '#';
                     $searchStr = mb_strtolower($dir['name'] . ' ' . $dir['desc'], 'UTF-8');
                 @endphp
-                <a href="{{ $url }}"
-                   data-dir-card
-                   data-search="{{ $searchStr }}"
-                   x-show="search === '' || $el.dataset.search.includes(search.toLowerCase())"
-                   class="suzipo-card"
-                   style="display: flex; flex-direction: column; justify-content: space-between; padding: 18px 20px; text-decoration: none; border: 1px solid var(--border-color); transition: transform 0.12s ease, border-color 0.15s ease;"
-                   onmouseover="this.style.borderColor='#FFD100'"
-                   onmouseout="this.style.borderColor='var(--border-color)'">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px;">
-                            <span style="font-size: 14px; font-weight: 600; color: var(--text-primary);">{{ $dir['name'] }}</span>
-                            @if(!is_null($dir['count']))
-                                <span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 9999px; background-color: var(--bg-page); color: var(--text-secondary); border: 1px solid var(--border-color); flex-shrink: 0;">
-                                    {{ number_format($dir['count'], 0, '', ' ') }}
-                                </span>
-                            @endif
-                        </div>
-                        <p style="font-size: 12px; color: var(--text-secondary); margin: 0; line-height: 1.4;">{{ $dir['desc'] }}</p>
-                    </div>
+                <!-- Неактив -->
+                <!-- @php
+                    $isDisabled = in_array($dir['name'], $disabledDirectories, true) || in_array($dir['route'] ?? '', $disabledDirectories, true);
+                    $url = (!$isDisabled && \Illuminate\Support\Facades\Route::has($dir['route'])) ? route($dir['route']) : '#';
+                    $searchStr = mb_strtolower($dir['name'] . ' ' . $dir['desc'], 'UTF-8');
+                @endphp -->
 
-                    <div style="margin-top: 14px; display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #D97706;">
-                        Открыть справочник <span>→</span>
+                @if($isDisabled)
+                    <!-- Неактивная карточка -->
+                    <div data-dir-card
+                         data-search="{{ $searchStr }}"
+                         x-show="search === '' || $el.dataset.search.includes(search.toLowerCase())"
+                         class="suzipo-card"
+                         style="display: flex; flex-direction: column; justify-content: space-between; padding: 18px 20px; border: 1px solid var(--border-color); opacity: 0.52; cursor: not-allowed; user-select: none;">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px;">
+                                <span style="font-size: 14px; font-weight: 600; color: var(--text-primary);">{{ $dir['name'] }}</span>
+                                <span style="font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 9999px; background-color: var(--bg-page); color: var(--text-secondary); border: 1px solid var(--border-color); flex-shrink: 0;">
+                                    В разработке
+                                </span>
+                            </div>
+                            <p style="font-size: 12px; color: var(--text-secondary); margin: 0; line-height: 1.4;">{{ $dir['desc'] }}</p>
+                        </div>
+
+                        <div style="margin-top: 14px; display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; color: var(--text-secondary);">
+                            Раздел недоступен
+                        </div>
                     </div>
-                </a>
+                @else
+                    <!-- Активная карточка -->
+                    <a href="{{ $url }}"
+                       data-dir-card
+                       data-search="{{ $searchStr }}"
+                       x-show="search === '' || $el.dataset.search.includes(search.toLowerCase())"
+                       class="suzipo-card"
+                       style="display: flex; flex-direction: column; justify-content: space-between; padding: 18px 20px; text-decoration: none; border: 1px solid var(--border-color); transition: transform 0.12s ease, border-color 0.15s ease;"
+                       onmouseover="this.style.borderColor='#FFD100'"
+                       onmouseout="this.style.borderColor='var(--border-color)'">
+                        <div>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 6px;">
+                                <span style="font-size: 14px; font-weight: 600; color: var(--text-primary);">{{ $dir['name'] }}</span>
+                                @if(!is_null($dir['count']))
+                                    <span style="font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 9999px; background-color: var(--bg-page); color: var(--text-secondary); border: 1px solid var(--border-color); flex-shrink: 0;">
+                                        {{ number_format($dir['count'], 0, '', ' ') }}
+                                    </span>
+                                @endif
+                            </div>
+                            <p style="font-size: 12px; color: var(--text-secondary); margin: 0; line-height: 1.4;">{{ $dir['desc'] }}</p>
+                        </div>
+
+                        <div style="margin-top: 14px; display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #D97706;">
+                            Открыть справочник <span>→</span>
+                        </div>
+                    </a>
+                @endif
                 @endforeach
             </div>
         </div>
         @endforeach
-
     </div>
 </x-layouts.app-with-sidebar>

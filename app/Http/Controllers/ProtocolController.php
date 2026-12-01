@@ -117,7 +117,11 @@ class ProtocolController extends Controller
         $popupTeachers = \App\Models\RequestsTeachers::orderBy('fio')->get();
         $popupLearningTypes = \App\Models\RequestsLearningType::orderBy('name')->get();
 
-        $jsonProtocols = collect($protocols->items())->map(function ($p) {
+        $allPopupProtocols = AppProtocol::with('demand')
+            ->orderByDesc('prot_id')
+            ->get();
+
+        $jsonProtocols = $allPopupProtocols->map(function ($p) {
             return [
                 'prot_id' => $p->prot_id,
                 'prot_num' => $p->prot_num,
@@ -126,7 +130,8 @@ class ProtocolController extends Controller
                 'learning_type_id' => $p->demand?->learning_type_id ?? null,
                 'date_end' => $p->date_end ? \Carbon\Carbon::parse($p->date_end)->format('Y-m-d') : null,
             ];
-        })->toArray();
+        })->values()->toArray();
+
 
         return view('protocols.index', compact('protocols', 'totalCount', 'counts', 'popupTeachers', 'popupLearningTypes', 'jsonProtocols'));
     }

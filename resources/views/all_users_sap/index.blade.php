@@ -208,8 +208,7 @@
         </div>
     `;
 
-            fetch('{{ route('
-                    all - users - sap.import ') }}', {
+            fetch('{{ route('all-users-sap.import') }}', {
                         method: 'POST',
                         body: formData,
                         headers: {
