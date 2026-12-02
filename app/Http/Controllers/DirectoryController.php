@@ -171,7 +171,7 @@ class DirectoryController extends Controller
 
     public function trainingAssessmentType() // +
     {
-        return view('directories.training-assessment-type.index');
+        return view('directories.learning-types.index');
     }
 
     public function trainingAssessmentResources() // +
@@ -228,7 +228,7 @@ class DirectoryController extends Controller
                     ['name' => 'Виды подготовки', 'desc' => 'Классификатор видов подготовки', 'route' => 'directories.training-type', 'count' => null],
                     ['name' => 'Образовательные ресурсы', 'desc' => 'Платформы, ДОТ и учебные ресурсы', 'route' => 'directories.learning-resources.index', 'count' => $safeCount('requests_learning_resources')],
                     ['name' => 'Типы мероприятий', 'desc' => 'Виды учебных и аттестационных мероприятий', 'route' => 'directories.events-type.index', 'count' => $safeCount('requests_events_types')],
-                    ['name' => 'Виды оценки обучения', 'desc' => 'Формы контроля и аттестации (зачёт, экзамен)', 'route' => 'directories.training-assessment-type', 'count' => null],
+                    ['name' => 'Виды оценки обучения', 'desc' => 'Формы контроля и аттестации (зачёт, экзамен)', 'route' => 'directories.learning-types.index', 'count' => null],
                 ],
             ],
             [
