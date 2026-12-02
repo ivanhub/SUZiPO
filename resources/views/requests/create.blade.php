@@ -378,7 +378,7 @@
                             </div>
                             <div style="display: flex; justify-content: space-between; padding: 5px 8px; background-color: var(--bg-page); border-radius: 6px;">
                                 <span style="color: var(--text-secondary);">Практика:</span>
-                                <span style="font-weight: 600; color: var(--text-primary);" x-text="courseInfo.practical_hours || '—'"></span>
+                                <span style="font-weight: 600; color: var(--text-primary);" x-text="courseInfo.practice_hours || '—'"></span>
                             </div>
                             <div style="display: flex; justify-content: space-between; padding: 5px 8px; background-color: var(--bg-page); border-radius: 6px;">
                                 <span style="color: var(--text-secondary);">Разряд:</span>
@@ -468,7 +468,7 @@
                                             hours: c.hours,
                                             theory_hours: c.theory_hours,
                                             self_study_hours: c.self_study_hours,
-                                            practical_hours: c.practical_hours,
+					    practice_hours: c.practice_hours,
                                             rank: c.rank,
                                         };
 
@@ -569,7 +569,7 @@
                                             hours: data.course_info?.hours ?? null,
                                             theory_hours: data.course_info?.theory_hours ?? null,
                                             self_study_hours: data.course_info?.self_study_hours ?? null,
-                                            practical_hours: data.course_info?.practical_hours ?? null,
+					    practice_hours: data.course_info?.practice_hours ?? null, 
                                             rank: data.course_info?.rank ?? null,
                                         };
                                         this.selectedId = null;

@@ -51,7 +51,7 @@ final class CourseService
                     'hours' => $course->hours,
                     'theory_hours' => $course->theory_hours,
                     'self_study_hours' => $course->self_study_hours,
-                    'practical_hours' => $course->practical_hours,
+                    'practice_hours' => $course->practice_hours,
                     'rank' => null,
                 ])
         );
@@ -67,7 +67,7 @@ final class CourseService
                     'hours' => $course->total_hours,
                     'theory_hours' => $course->theoretical_hours,
                     'self_study_hours' => $course->self_study_hours,
-                    'practical_hours' => $course->practical_hours,
+                    'practice_hours' => $course->practice_hours,
                     'rank' => null,
                 ])
         );
@@ -83,7 +83,7 @@ final class CourseService
                     'hours' => $course->total_hours,
                     'theory_hours' => $course->fulltime_theoretical_hours + $course->distance_theoretical_hours,
                     'self_study_hours' => null,
-                    'practical_hours' => $course->practical_hours,
+                    'practice_hours' => $course->practice_hours,
                     'rank' => null,
                 ])
         );
@@ -99,7 +99,7 @@ final class CourseService
                     'hours' => $course->hours,
                     'theory_hours' => $course->theory_hours,
                     'self_study_hours' => $course->self_study_hours,
-                    'practical_hours' => $course->practical_hours,
+                    'practice_hours' => $course->practice_hours,
                     'rank' => $course->rank,
                 ])
         );
@@ -126,7 +126,7 @@ final class CourseService
                 'hours' => null,
                 'theory_hours' => null,
                 'self_study_hours' => null,
-                'practical_hours' => null,
+                'practice_hours' => null,
                 'rank' => null,
             ])
             ->unique('name')
