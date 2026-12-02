@@ -6,6 +6,7 @@ use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use LdapRecord\Models\ActiveDirectory\User as LdapUser;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,6 +29,8 @@ class WindowsSsoAuthenticate
 
         $samAccountName = Str::afterLast($remoteUser, '\\');
 
+
+        try {
         // Ищем сотрудника в Active Directory
         $ldapUser = LdapUser::where('samaccountname', '=', $samAccountName)->first();
 
@@ -81,6 +84,12 @@ class WindowsSsoAuthenticate
             $user->save();
 
             Auth::login($user, true);
+        }
+ } catch (\Throwable $e) {
+            // 3. Если контроллер домена недоступен — пишем в лог, но не роняем сайт (откроется форма /login)
+            Log::warning('LDAP SSO недоступен при входе: ' . $e->getMessage(), [
+                'user' => $samAccountName,
+            ]);
         }
 
         return $next($request);

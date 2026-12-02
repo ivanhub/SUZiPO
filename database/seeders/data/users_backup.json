@@ -1,0 +1,372 @@
+[
+    {
+        "name": "Admin User 1",
+        "email": "admin@suzipo.ru",
+        "employee_id": "EMP-8731",
+        "position": "Менеджер",
+        "department": "Бухгалтерия",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "admin"
+        ]
+    },
+    {
+        "name": "Admin User 2",
+        "email": "admin1@suzipo.ru",
+        "employee_id": "EMP-7515",
+        "position": "Стилист",
+        "department": "Производственный отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "admin"
+        ]
+    },
+    {
+        "name": "Admin User 3",
+        "email": "admin2@suzipo.ru",
+        "employee_id": "EMP-1665",
+        "position": "Столяр",
+        "department": "Учебно-методический отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "admin"
+        ]
+    },
+    {
+        "name": "Urp User 1",
+        "email": "urp@suzipo.ru",
+        "employee_id": "EMP-8340",
+        "position": "Лесоруб",
+        "department": "Производственный отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "urp"
+        ]
+    },
+    {
+        "name": "Urp User 2",
+        "email": "urp1@suzipo.ru",
+        "employee_id": "EMP-4424",
+        "position": "Чабан",
+        "department": "Производственный отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "urp"
+        ]
+    },
+    {
+        "name": "Urp User 3",
+        "email": "urp2@suzipo.ru",
+        "employee_id": "EMP-9143",
+        "position": "Диктор",
+        "department": "Отдел кадров",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "urp"
+        ]
+    },
+    {
+        "name": "Ooo User 1",
+        "email": "ooo@suzipo.ru",
+        "employee_id": "EMP-2042",
+        "position": "Художник",
+        "department": "Бухгалтерия",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ooo"
+        ]
+    },
+    {
+        "name": "Ooo User 2",
+        "email": "ooo1@suzipo.ru",
+        "employee_id": "EMP-9142",
+        "position": "Горный проводник",
+        "department": "Учебно-методический отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ooo"
+        ]
+    },
+    {
+        "name": "Ooo User 3",
+        "email": "ooo2@suzipo.ru",
+        "employee_id": "EMP-3695",
+        "position": "Кассир",
+        "department": "ИТ-отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ooo"
+        ]
+    },
+    {
+        "name": "Ookoit User 1",
+        "email": "ookoit@suzipo.ru",
+        "employee_id": "EMP-6230",
+        "position": "Системный аналитик",
+        "department": "Бухгалтерия",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ookoit"
+        ]
+    },
+    {
+        "name": "Ookoit User 2",
+        "email": "ookoit1@suzipo.ru",
+        "employee_id": "EMP-7731",
+        "position": "Бизнес-аналитик",
+        "department": "Отдел охраны труда",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ookoit"
+        ]
+    },
+    {
+        "name": "Ookoit User 3",
+        "email": "ookoit2@suzipo.ru",
+        "employee_id": "EMP-7173",
+        "position": "Арт-директор",
+        "department": "Отдел охраны труда",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ookoit"
+        ]
+    },
+    {
+        "name": "Metodist User 1",
+        "email": "metodist@suzipo.ru",
+        "employee_id": "EMP-6963",
+        "position": "Диджей",
+        "department": "Производственный отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "metodist"
+        ]
+    },
+    {
+        "name": "Metodist User 2",
+        "email": "metodist1@suzipo.ru",
+        "employee_id": "EMP-9115",
+        "position": "Ковбой",
+        "department": "Учебно-методический отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "metodist"
+        ]
+    },
+    {
+        "name": "Metodist User 3",
+        "email": "metodist2@suzipo.ru",
+        "employee_id": "EMP-7442",
+        "position": "Критик",
+        "department": "Отдел кадров",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "metodist"
+        ]
+    },
+    {
+        "name": "Ooo admin User 1",
+        "email": "oooadmin@suzipo.ru",
+        "employee_id": "EMP-4021",
+        "position": "Лингвист",
+        "department": "Отдел охраны труда",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ooo admin"
+        ]
+    },
+    {
+        "name": "Ooo admin User 2",
+        "email": "oooadmin1@suzipo.ru",
+        "employee_id": "EMP-7737",
+        "position": "Пианист",
+        "department": "ИТ-отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ooo admin"
+        ]
+    },
+    {
+        "name": "Ooo admin User 3",
+        "email": "oooadmin2@suzipo.ru",
+        "employee_id": "EMP-8308",
+        "position": "Информационный работник",
+        "department": "Бухгалтерия",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ooo admin"
+        ]
+    },
+    {
+        "name": "Ooo chief User 1",
+        "email": "ooochief@suzipo.ru",
+        "employee_id": "EMP-3665",
+        "position": "Телохранитель",
+        "department": "ИТ-отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ooo chief"
+        ]
+    },
+    {
+        "name": "Ooo chief User 2",
+        "email": "ooochief1@suzipo.ru",
+        "employee_id": "EMP-9139",
+        "position": "Редактор",
+        "department": "Отдел кадров",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ooo chief"
+        ]
+    },
+    {
+        "name": "Ooo chief User 3",
+        "email": "ooochief2@suzipo.ru",
+        "employee_id": "EMP-1600",
+        "position": "Автоинструктор",
+        "department": "Отдел охраны труда",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ooo chief"
+        ]
+    },
+    {
+        "name": "Urp admin User 1",
+        "email": "urpadmin@suzipo.ru",
+        "employee_id": "EMP-7058",
+        "position": "Лингвист",
+        "department": "Производственный отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "urp admin"
+        ]
+    },
+    {
+        "name": "Urp admin User 2",
+        "email": "urpadmin1@suzipo.ru",
+        "employee_id": "EMP-5904",
+        "position": "Горный проводник",
+        "department": "Производственный отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "urp admin"
+        ]
+    },
+    {
+        "name": "Urp admin User 3",
+        "email": "urpadmin2@suzipo.ru",
+        "employee_id": "EMP-3228",
+        "position": "Бестиарий (гладиатор)",
+        "department": "Бухгалтерия",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "urp admin"
+        ]
+    },
+    {
+        "name": "Кузнецова Мария Мироновна",
+        "email": "MM_Kuznetsova2@ung.rosneft.ru",
+        "employee_id": "EMP-1627",
+        "position": "Лингвист",
+        "department": "ИТ-отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ooo"
+        ]
+    },
+    {
+        "name": "Шелухина Наталья Ивановна",
+        "email": "NI_Shelukhina@ung.rosneft.ru",
+        "employee_id": "EMP-0979",
+        "position": "Технический писатель",
+        "department": "ИТ-отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ooo"
+        ]
+    },
+    {
+        "name": "Сокурова Екатерина Александровна",
+        "email": "EA_Sokurova@ung.rosneft.ru",
+        "employee_id": "EMP-6307",
+        "position": "Администратор",
+        "department": "Учебно-методический отдел",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ooo"
+        ]
+    },
+    {
+        "name": "Курочка Елена Александровна",
+        "email": "EA_Kurochka@ung.rosneft.ru",
+        "employee_id": "EMP-5810",
+        "position": "Информационный работник",
+        "department": "Отдел охраны труда",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ooo"
+        ]
+    },
+    {
+        "name": "Для уведомлений ООО",
+        "email": "mainooo@suzipo.ru",
+        "employee_id": "EMP-3221",
+        "position": "Архивист",
+        "department": "Отдел кадров",
+        "guid": null,
+        "domain": null,
+        "roles": [
+            "ooo"
+        ]
+    },
+    {
+        "name": "Александров Иван Алексеевич",
+        "email": "IA_Aleksandrov6@sibsoft.rosneft.ru",
+        "employee_id": null,
+        "position": "Главный менеджер",
+        "department": "Отдел портальных решений",
+        "guid": "8a571904-f59e-4964-83d2-75cb084eaf2d",
+        "domain": "default",
+        "roles": [
+            "urp"
+        ]
+    },
+    {
+        "name": "Александров Иван Алексеевич",
+        "email": "1IA_Aleksandrov6@sibsoft.rosneft.ru",
+        "employee_id": null,
+        "position": "Главный менеджер",
+        "department": "Отдел портальных решений",
+        "guid": "18a571904-f59e-4964-83d2-75cb084eaf2d",
+        "domain": "default",
+        "roles": []
+    }
+]
