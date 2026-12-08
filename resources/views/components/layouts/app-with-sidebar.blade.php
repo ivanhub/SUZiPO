@@ -105,6 +105,7 @@
                     <a href="{{ route('directories.audiences.index') }}" class="suzipo-nav-dropdown-link">Аудитории</a>
                     <a href="{{ route('directories.professions.index') }}" class="suzipo-nav-dropdown-link">Профессии</a>
                     <a href="{{ route('directories.cities.index') }}" class="suzipo-nav-dropdown-link">Города</a>
+                    <a href="{{ route('eisot.norms.index') }}" class="suzipo-nav-dropdown-link">Нормирование ЕИСОТ (УПБиОТ)</a>
                 </div>
             </div>
 

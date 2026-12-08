@@ -35,6 +35,7 @@ use App\Http\Controllers\ErrorController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AppDemandController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EisotNormController;
 
 
 use App\Models\Booking;
@@ -240,6 +241,13 @@ Route::prefix('matrices')->name('matrices.')->group(function () {
     Route::resource('dpo', MatrixDpoController::class)->parameters(['dpo' => 'matrixDpo']);
     Route::resource('ot', MatrixOtController::class)->parameters(['ot' => 'matrixOt']);
     Route::resource('po', MatrixPoController::class);
+});
+
+Route::prefix('eisot')->name('eisot.')->group(function () {
+    Route::get('/norms', [EisotNormController::class, 'index'])->name('norms.index');
+    Route::post('/norms/upload-init', [EisotNormController::class, 'uploadInit'])->name('norms.upload-init');
+    Route::post('/norms/import-step', [EisotNormController::class, 'importStep'])->name('norms.import-step');
+    Route::patch('/norms/{id}/toggle', [EisotNormController::class, 'toggleEisot'])->name('norms.toggle');
 });
 
 
