@@ -76,28 +76,10 @@ return [
 
 'providers' => [
     'users' => [
-        'driver' => 'ldap',
-        'model' => LdapRecord\Models\ActiveDirectory\User::class,
-        'rules' => [],
-        'scopes' => [],
-        'database' => [
-            'model' => App\Models\User::class,
-            'sync_passwords' => false,
-            'sync_attributes' => [
-                'name' => 'cn',
-                'email' => 'mail',
-                'department' => 'department',
-                'position' => 'title',
-            ],
-        ],
-        // Разрешаем вход для старых локальных пользователей из таблицы users
-        'fallback' => [
-            'username' => 'email',
-            'password' => 'password',
-        ],
+        'driver' => 'eloquent',
+        'model' => App\Models\User::class,
     ],
 ],
-
 
     /*
     |--------------------------------------------------------------------------
