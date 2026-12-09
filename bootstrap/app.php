@@ -17,7 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         	WindowsSsoAuthenticate::class,
 	]);
         // $middleware->redirectUsersTo('/demands');
-        // $middleware->redirectGuestsTo('/login');
+         $middleware->redirectGuestsTo('/sso');
         
    $middleware->alias([
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,

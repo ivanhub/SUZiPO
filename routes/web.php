@@ -35,7 +35,7 @@ use App\Http\Controllers\ErrorController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AppDemandController;
 use App\Http\Controllers\DashboardController;
-
+use Illuminate\Support\Facades\Auth;
 
 use App\Models\Booking;
 
@@ -61,6 +61,15 @@ Route::get('/', function () {
     // return view('welcome');
     return redirect('/dashboard');
 });
+
+Route::get('/sso', function () {
+    if (Auth::check()) {
+        return redirect()->intended('/dashboard');
+    }
+
+    return redirect()->route('login');
+})->name('sso');
+
 
 //Экспорт, тест
 Route::get('/test-export', function () {
@@ -326,13 +335,11 @@ Route::prefix('errors')->name('errors.')->group(function () {
     Route::get('help-sumo', [ErrorController::class, 'helpSumo'])->name('help-sumo');
 });
 
-// Дополнительные маршруты для заявок и демонстрационных страниц
-Route::get('/', function () {
-    // return redirect()->route('demands.index');
-    return redirect('/login');
-});
 
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth'])
+    ->name('dashboard');
 
 
 // Route::resource('requests', RequestController::class);
