@@ -69,7 +69,7 @@
                         <option value="дистанционное" {{ old('education_form', $request->education_form) == 'дистанционное' ? 'selected' : '' }}>Дистанционное</option>
                         <option value="заочное" {{ old('education_form', $request->education_form) == 'заочное' ? 'selected' : '' }}>Заочное</option>
                         <option value="очное" {{ old('education_form', $request->education_form) == 'очное' ? 'selected' : '' }}>Очное</option>
-                        <option value="очное-заочное (вечернее)" {{ old('education_form', $request->education_form) == 'очное-заочное (вечернее)' ? 'selected' : '' }}>Очное-заочное (вечернее)</option>
+                        <option value="очное-заочное" {{ old('education_form', $request->education_form) == 'очное-заочное (вечернее)' ? 'selected' : '' }}>Очное-заочное (вечернее)</option>
                         <option value="прочее" {{ old('education_form', $request->education_form) == 'прочее' ? 'selected' : '' }}>Прочее</option>
                         <option value="самообразование" {{ old('education_form', $request->education_form) == 'самообразование' ? 'selected' : '' }}>Самообразование</option>
                         <option value="семейное образование" {{ old('education_form', $request->education_form) == 'семейное образование' ? 'selected' : '' }}>Семейное образование</option>
@@ -416,7 +416,8 @@
                         @endforeach
                     </select>
                 </div>
-
+                <!-- Себестоимость/Прибыль (только не для ООО) -->
+		@if(!auth()->user()->hasAnyRole(['ooo', 'ooo admin', 'ooo chief']))
                 <div class="suzipo-col-2">
                     <label for="cost_profit" class="suzipo-label">Себестоимость/Прибыль</label>
                     <select name="cost_profit" id="cost_profit" class="suzipo-field">
@@ -425,6 +426,7 @@
                         <option value="Прибыль" {{ old('cost_profit', $request->cost_profit) == 'Прибыль' ? 'selected' : '' }}>Прибыль</option>
                     </select>
                 </div>
+		@endif
             </div>
             <!-- Блок назначенных ресурсов (аудитория, преподаватель, куратор, резерв) -->
             <div class="suzipo-section-title">Назначенные ресурсы</div>
@@ -516,7 +518,7 @@
 
                 <!-- Резерв -->
                 <div class="suzipo-col-1">
-                    <label for="reserve" class="suzipo-label">Резерв</label>
+                    <label for="reserve" class="suzipo-label">Резерв (доступно)</label>
                     <input type="text" name="reserve" id="reserve" value="{{ old('reserve', $request->reserve) }}"
                            class="suzipo-field" style="opacity: 0.7; cursor: not-allowed;" readonly>
                 </div>
@@ -1072,14 +1074,9 @@ function updateReserve() {
         return;
     }
     
-    // Получаем количество сотрудников через AJAX
-    fetch(`/api/request-employees-count/{{ $request->id }}`)
-        .then(response => response.json())
-        .then(data => {
-            const employeeCount = data.count || 0;
-            const reserve = seats - employeeCount;
-            reserveInput.value = reserve;
-        });
+    // Резерв = 10% от кол-ва мест (округление в большую сторону)
+    const reserve = Math.round(seats * 0.1);
+    reserveInput.value = reserve;
 }
 
 // Слушаем изменение аудитории

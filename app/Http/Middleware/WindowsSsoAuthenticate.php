@@ -19,6 +19,15 @@ class WindowsSsoAuthenticate
             return $next($request);
         }
 
+	// Если пользователь нажал «Выйти» и не зашёл принудительно на /sso — пропускаем авто-вход
+	if ($request->session()->get('sso_disabled') && ! $request->is('sso')) {
+	    return $next($request);
+	}
+	// Если пользователь специально перешёл по ссылке /sso, сбрасываем этот флаг:
+	if ($request->is('sso')) {
+	    $request->session()->forget('sso_disabled');
+	}
+
         $remoteUser = $request->server('REMOTE_USER')
             ?? $request->server('AUTH_USER')
             ?? (app()->isLocal() ? env('LOCAL_SSO_USER') : null);

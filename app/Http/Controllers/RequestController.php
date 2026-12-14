@@ -344,12 +344,13 @@ private function getEnglishStatus(string $russianStatus): string
         ]);
         $reserve = null;
         if ($request->audience_id) {
-            $seats = $request->audience ? $request->audience->seats : null;
-
-            if ($seats) {
-                $employeesCount = \App\Models\RequestEmployee::where('request_id', $request->id)->count();
-                $reserve = (int)$seats - (int)$employeesCount;
-            }
+            if ($request->audience_id) {
+ 		   $seats = $request->audience ? $request->audience->seats : null;
+		    if ($seats) {
+	        // Резерв = 10% от кол-ва мест (округление в большую сторону)
+            $reserve = (int)round((int)$seats * 0.1);
+    }
+}
         }
 
         return view('requests.show', compact('request', 'reserve'));
@@ -374,14 +375,14 @@ private function getEnglishStatus(string $russianStatus): string
         $curators = RequestsCurator::orderBy('fio')->get();
 
         $reserve = null;
-        if ($request->audience_id) {
-            $seats = $request->audience ? $request->audience->seats : null;
-
-            if ($seats) {
-                $employeesCount = \App\Models\RequestEmployee::where('request_id', $request->id)->count();
-                $reserve = (int)$seats - (int)$employeesCount;
-            }
-        }
+if ($request->audience_id) {
+    $seats = $request->audience ? $request->audience->seats : null;
+    if ($seats) {
+        // Резерв = 10% от кол-ва мест (округление в большую сторону)
+        $reserve = (int)round((int)$seats * 0.1);
+    }
+}
+        
 
         $matrixCourses = [];
         if (in_array($request->provider_id, [91, 92])) {
@@ -784,7 +785,9 @@ private function getEnglishStatus(string $russianStatus): string
 
         // Если заявка в статусе "Создана" - только urp, urp admin, admin могут редактировать
         if ($requestModel->status === 'Создана' || $requestModel->status === 'created') {
-            if (!$user->hasAnyRole(['urp', 'urp admin', 'admin'])) {
+//            if (!$user->hasAnyRole(['urp', 'urp admin', 'admin'])) {
+	//    if (!$user->hasAnyRole(['urp', 'urp admin', 'admin', 'ooo', 'ooo admin', 'ooo chief'])) {
+              if (!$user->hasPermissionTo('edit_requests')) {
                 abort(403, 'У вас нет прав на редактирование заявки в статусе "Создана"');
             }
         }

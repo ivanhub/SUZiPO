@@ -288,7 +288,14 @@
                                         </svg>
                                     </a>
                                     <!-- Редактировать -->
-                                    @if(auth()->user()->hasAnyRole(['urp', 'urp admin', 'admin']) || ($request->status !== 'Создана' && $request->status !== 'created' && $request->status !== 'urpedit'))
+@php
+    $isOooRequest = str_contains($request->req_id ?? '', 'ФЛ') || str_contains($request->req_id ?? '', 'ЮЛ');
+    $canEdit = auth()->user()->hasRole('admin') ||
+        (auth()->user()->hasAnyRole(['urp', 'urp admin']) && !$isOooRequest && ($request->status === 'Создана' || $request->status === 'created' || $request->status === 'urpedit')) ||
+        (auth()->user()->hasAnyRole(['ooo', 'ooo admin', 'ooo chief']) && $isOooRequest && ($request->status === 'Создана' || $request->status === 'created' || $request->status === 'urpedit')) ||
+        ($request->status !== 'Создана' && $request->status !== 'created' && $request->status !== 'urpedit');
+@endphp				    
+				    @if($canEdit)
                                     <a href="{{ route('requests.edit', $request) }}" class="suzipo-action-circle" title="Редактировать">
                                         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
@@ -296,7 +303,7 @@
                                     </a>
                                     @endif
                                     <!-- Сотрудники -->
-                                    @if(auth()->user()->hasAnyRole(['urp', 'urp admin', 'admin']) || ($request->status !== 'Создана' && $request->status !== 'created' && $request->status !== 'urpedit'))
+                                    @if($canEdit)
                                     <a href="{{ route('request-employees.index', $request->id) }}" class="suzipo-action-circle" style="position: relative;" title="Сотрудники">
                                         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -309,9 +316,10 @@
                                     </a>
                                     @endif
                                     <!-- Удалить -->
-                                    @if(auth()->user()->hasRole('admin') ||
-                                        (auth()->user()->hasAnyRole(['urp', 'urp admin']) && ($request->status === 'Создана' || $request->status === 'created' || $request->status === 'urpedit')) ||
-                                        (auth()->user()->hasAnyRole(['ooo', 'ooo admin', 'ooo chief']) && $request->status !== 'Создана' && $request->status !== 'created' && $request->status !== 'urpedit'))
+<!-- Удалить -->
+@if(auth()->user()->hasRole('admin') ||
+    (auth()->user()->hasAnyRole(['urp', 'urp admin']) && !$isOooRequest && ($request->status === 'Создана' || $request->status === 'created' || $request->status === 'urpedit')) ||
+    (auth()->user()->hasAnyRole(['ooo', 'ooo admin', 'ooo chief']) && $isOooRequest && ($request->status === 'Создана' || $request->status === 'created' || $request->status === 'urpedit')))
                                     <form action="{{ route('requests.destroy', $request) }}" method="POST" style="display: inline-flex; margin: 0;">
                                         @csrf
                                         @method('DELETE')

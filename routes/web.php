@@ -63,6 +63,7 @@ Route::get('/', function () {
 });
 
 Route::get('/sso', function () {
+    session()->forget('sso_disabled');
     if (Auth::check()) {
         return redirect()->intended('/dashboard');
     }

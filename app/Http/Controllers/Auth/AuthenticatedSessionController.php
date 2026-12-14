@@ -42,6 +42,10 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+//        return redirect('/');
+   // Запрещаем авто-вход по SSO до следующего явного входа
+    $request->session()->put('sso_disabled', true);
+    return redirect()->route('login');
+
     }
 }

@@ -103,7 +103,7 @@
                         <option value="дистанционное" {{ old('education_form') == 'дистанционное' ? 'selected' : '' }}>Дистанционное</option>
                         <option value="заочное" {{ old('education_form') == 'заочное' ? 'selected' : '' }}>Заочное</option>
                         <option value="очное" {{ old('education_form') == 'очное' ? 'selected' : '' }}>Очное</option>
-                        <option value="очное-заочное (вечернее)" {{ old('education_form') == 'очное-заочное (вечернее)' ? 'selected' : '' }}>Очное-заочное (вечернее)</option>
+                        <option value="очное-заочное" {{ old('education_form') == 'очное-заочное (вечернее)' ? 'selected' : '' }}>Очное-заочное (вечернее)</option>
                         <option value="прочее" {{ old('education_form') == 'прочее' ? 'selected' : '' }}>Прочее</option>
                         <option value="самообразование" {{ old('education_form') == 'самообразование' ? 'selected' : '' }}>Самообразование</option>
                         <option value="семейное образование" {{ old('education_form') == 'семейное образование' ? 'selected' : '' }}>Семейное образование</option>
@@ -945,6 +945,8 @@
                 </div>
 
                 <!-- Себестоимость/Прибыль -->
+                <!-- Скрываем для ООО-->
+		@if(!auth()->user()->hasAnyRole(['ooo', 'ooo admin', 'ooo chief']))
                 <div class="suzipo-col-2">
                     <label for="cost_profit" class="suzipo-label">Себестоимость/Прибыль</label>
                     <select name="cost_profit" id="cost_profit" class="suzipo-field">
@@ -953,6 +955,7 @@
                         <option value="Прибыль" {{ old('cost_profit') == 'Прибыль' ? 'selected' : '' }}>Прибыль</option>
                     </select>
                 </div>
+		@endif
             </div>
 
             <!-- Нижние кнопки действий -->
