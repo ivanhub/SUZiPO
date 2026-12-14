@@ -39,8 +39,9 @@ class RequestsAudienceController extends Controller
             'location' => 'nullable|string|max:500',
             'responsible_person' => 'nullable|string|max:500',
             'seats' => 'nullable|string|max:50',
+	    'is_blocked' => 'nullable|boolean',  
         ]);
-
+        $validated['is_blocked'] = $request->has('is_blocked');
         RequestsAudience::create($validated);
 
         return redirect()->route('directories.audiences.index')
@@ -59,8 +60,10 @@ class RequestsAudienceController extends Controller
             'location' => 'nullable|string|max:500',
             'responsible_person' => 'nullable|string|max:500',
             'seats' => 'nullable|string|max:50',
+            'is_blocked' => 'nullable|boolean',  
         ]);
 
+        $validated['is_blocked'] = $request->has('is_blocked');
         $audience->update($validated);
 
         return redirect()->route('directories.audiences.index')

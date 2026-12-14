@@ -618,3 +618,30 @@ html.dark .suzipo-tab-item {
 [x-cloak] {
   display: none !important;
 }
+
+
+/* фон инпутов в /directories/audiences/ */
+html.dark .suzipo-field,
+html.dark .suzipo-input,
+html.dark input[type="text"],
+html.dark input[type="date"],
+html.dark select,
+html.dark textarea {
+    background-color: #3F3F46 !important;
+    border-color: #4B4B52 !important;
+    color: #F9FAFB !important;
+}
+
+html.dark .suzipo-field:focus,
+html.dark .suzipo-input:focus {
+    background-color: #4B4B52 !important;
+    border-color: var(--brand-yellow) !important;
+    box-shadow: 0 0 0 2px rgba(255, 209, 0, 0.25) !important;
+}
+
+html.dark input[readonly],
+html.dark input:disabled {
+    background-color: #2E2E34 !important;
+    color: #9CA3AF !important;
+    opacity: 0.7;
+}

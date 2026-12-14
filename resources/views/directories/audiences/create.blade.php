@@ -56,6 +56,18 @@
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+<!--Checkbox-->
+<div class="mb-4">
+    <label class="flex items-center gap-3 text-sm font-medium text-gray-700">
+        <input type="checkbox" 
+               name="is_blocked" 
+               value="1" 
+               {{ old('is_blocked') ? 'checked' : '' }}
+               class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
+               style="width: 18px; height: 18px; accent-color: #EF4444;">
+        <span style="color: #EF4444; font-weight: 600;">Заблокировать аудиторию</span>
+    </label>
+</div>
 
                 <div class="flex justify-end space-x-2">
                     <a href="{{ route('directories.audiences.index') }}" 

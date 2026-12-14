@@ -9,5 +9,16 @@ class RequestsAudience extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['number', 'location', 'responsible_person', 'seats'];
+protected $fillable = [
+    'number',
+    'location',
+    'responsible_person',
+    'seats',
+    'is_blocked',  
+];
+
+protected $casts = [
+    'is_blocked' => 'boolean',  
+];
+
 }
