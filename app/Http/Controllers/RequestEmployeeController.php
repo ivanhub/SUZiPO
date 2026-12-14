@@ -71,14 +71,16 @@ class RequestEmployeeController extends Controller
             
 	    // Сохраняем ВСЕ данные из SAP
                 $this->copySapData($data, $userSap);
-            // Пункт 7: Проверка на дубликат
-            $duplicateCheck = $this->checkDuplicate($userSap, $trainingRequest);
-            if ($duplicateCheck['duplicate']) {
-                // НЕ добавляем сотрудника, а просто возвращаем ошибку
-                return redirect()
-                    ->back()
-                    ->with('error', $duplicateCheck['message']);
-            }
+     // ПРОВЕРКА: Сотрудник уже есть в ЭТОЙ заявке?
+        $existsInCurrent = RequestEmployee::where('request_id', $requestId)
+            ->where('user_sap_id', $userSap->id)
+            ->exists();
+
+        if ($existsInCurrent) {
+            return redirect()
+                ->back()
+                ->with('error', "Сотрудник {$userSap->full_name} (таб. №{$request->tab_number}) уже добавлен в эту заявку.");
+        }
             
             // Если не дубликат - добавляем как активного
             $data['status'] = 'active';
