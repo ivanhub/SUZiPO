@@ -37,6 +37,8 @@ use App\Http\Controllers\AppDemandController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Auth;
 
+use App\Http\Controllers\TeacherIncapacityPeriodController;
+
 use App\Models\Booking;
 
 // Маршруты для аутентификации
@@ -297,6 +299,10 @@ Route::prefix('directories')->name('directories.')->group(function () {
     Route::resource('audiences', RequestsAudienceController::class);
     Route::resource('curators', RequestsCuratorController::class);
     Route::get('absence-types', [DirectoryController::class, 'absenceTypes'])->name('absence-types');
+
+    // Teachers Incapacity Period
+    Route::resource('teacher-incapacity', TeacherIncapacityPeriodController::class);
+
 
     // Города
     Route::resource('cities', RequestsCityController::class);
