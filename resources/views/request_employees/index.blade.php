@@ -225,11 +225,12 @@
                     {!! $empColGroup !!}
                     <tbody>
                         @forelse($employees as $employee)
-                        @php
-                        $isAlertRow = in_array($employee->status, ['blocked', 'expired', 'dismissed']) || !$employee->user_sap_id;
-                        $isWarningRow = $employee->status === 'warning';
-                        $rowBg = $isAlertRow ? 'rgba(239, 68, 68, 0.10)' : ($isWarningRow ? 'rgba(245, 158, 11, 0.10)' : '');
-                        @endphp
+@php
+    $isFlUl = str_contains($trainingRequest->req_id ?? '', 'ФЛ') || str_contains($trainingRequest->req_id ?? '', 'ЮЛ');
+    $isAlertRow = in_array($employee->status, ['blocked', 'expired', 'dismissed']) || (!$employee->user_sap_id && !$isFlUl);
+    $isWarningRow = $employee->status === 'warning';
+    $rowBg = $isAlertRow ? 'rgba(239, 68, 68, 0.10)' : ($isWarningRow ? 'rgba(245, 158, 11, 0.10)' : '');
+@endphp
                         <tr style="{{ $rowBg ? 'background-color: ' . $rowBg . ';' : '' }}">
                             <td style="text-align: center;">
                                 <button type="button" class="suzipo-action-circle" style="width: 28px; height: 28px; min-width: 28px;" title="Редактировать"
@@ -249,9 +250,9 @@
                             <td style="font-weight: 500;">{{ $employee->tab_number ?? '—' }}</td>
                             <td style="font-weight: 500;" title="{{ $employee->full_name }}">
                                 {{ $employee->full_name ?? '—' }}
-                                @if(!$employee->user_sap_id)
-                                <span style="margin-left: 4px; padding: 1px 6px; background-color: rgba(239, 68, 68, 0.15); color: #EF4444; border-radius: 6px; font-size: 10px; font-weight: 700;">нет в SAP</span>
-                                @endif
+@if(!$employee->user_sap_id && !$isFlUl)
+<span style="margin-left: 4px; ...">нет в SAP</span>
+@endif
                                 @if($employee->warning_message)
                                 <div style="font-size: 11px; color: #EF4444; margin-top: 2px;">{{ $employee->warning_message }}</div>
                                 @endif
