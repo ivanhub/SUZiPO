@@ -12,6 +12,9 @@
     :columns="[
         ['label' => 'ID', 'field' => 'id', 'width' => '8%', 'bold' => true],
         ['label' => 'ФИО куратора', 'field' => 'fio', 'width' => '68%', 'bold' => true],
+        ['label' => 'Телефон', 'field' => 'phone', 'width' => '18%'],
+        ['label' => 'Email', 'field' => 'email', 'width' => '20%'],
+        ['label' => 'Кабинет', 'field' => 'office', 'width' => '12%'],
         ['label' => 'Дата создания', 'field' => 'created_at', 'width' => '14%', 'type' => 'date'],
     ]"
 />

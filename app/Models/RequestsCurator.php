@@ -9,5 +9,5 @@ class RequestsCurator extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['fio', 'profession', 'phone', 'email'];
+    protected $fillable = ['fio', 'profession', 'phone', 'email', 'office'];
 }

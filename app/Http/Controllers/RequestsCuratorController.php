@@ -33,13 +33,12 @@ class RequestsCuratorController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-   dd($request->all());
-
         $validated = $request->validate([
             'fio' => 'required|string|max:500',
             'profession' => 'nullable|string|max:500',
             'phone' => 'nullable|string|max:100',
             'email' => 'nullable|email|max:255',
+	    'office' => 'nullable|string|max:50',  
         ]);
 
         RequestsCurator::create($validated);
@@ -64,6 +63,7 @@ class RequestsCuratorController extends Controller
             'profession' => 'nullable|string|max:500',
             'phone' => 'nullable|string|max:100',
     	    'email' => 'nullable|email|max:255',
+            'office' => 'nullable|string|max:50', 
         ]);
 //             dd($curator->getAttributes()); 
 
@@ -72,6 +72,7 @@ class RequestsCuratorController extends Controller
     $curator->profession = $validated['profession'];
     $curator->phone = $validated['phone'];
     $curator->email = $validated['email']; // Принудительно пишем email
+    $curator->office = $validated['office'];  
     $curator->save(); // Сохраняем в PostgreSQL
 
 //        $curator->update($validated);

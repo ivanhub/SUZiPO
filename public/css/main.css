@@ -620,11 +620,12 @@ html.dark .suzipo-tab-item {
 }
 
 
-/* фон инпутов в /directories/audiences/ */
+/* фон инпутов в /directories/audiences/ (white text-color fix)*/
 html.dark .suzipo-field,
 html.dark .suzipo-input,
 html.dark input[type="text"],
 html.dark input[type="date"],
+html.dark input[type="email"],
 html.dark select,
 html.dark textarea {
     background-color: #3F3F46 !important;

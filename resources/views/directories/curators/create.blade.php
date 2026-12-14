@@ -44,6 +44,19 @@
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+<!-- Поле: Кабинет -->
+<div class="mb-4">
+    <label for="office" class="block text-sm font-medium text-gray-700 mb-2">Кабинет</label>
+    <input type="text" 
+           name="office" 
+           id="office" 
+           value="{{ old('office') }}"
+           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+    @error('office')
+        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+    @enderror
+</div>
+   <!--  Поле: E-mail -->
 <div class="mb-4">
     <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
     <input type="email" 
