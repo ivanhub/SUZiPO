@@ -431,46 +431,48 @@
             <!-- Блок назначенных ресурсов (аудитория, преподаватель, куратор, резерв) -->
             <div class="suzipo-section-title">Назначенные ресурсы</div>
             <div class="suzipo-grid-6">
-                <!-- Аудитория -->
-                <div class="suzipo-col-2">
-                    <label for="audience_id" class="suzipo-label">Аудитория</label>
-                    <select name="audience_id" id="audience_id" class="suzipo-field">
-                        <option value="">---</option>
-                        @foreach($audiences as $audience)
-                            @php
-                                $isBusy = false;
-                                if ($request->start_date && $request->end_date) {
-                                    $isBusy = \App\Models\Booking::where('audience_id', $audience->id)
-                                        ->where(function ($query) use ($request) {
-                                            $query->whereBetween('start_date', [$request->start_date, $request->end_date])
-                                                  ->orWhereBetween('end_date', [$request->start_date, $request->end_date])
-                                                  ->orWhere(function ($query) use ($request) {
-                                                      $query->where('start_date', '<=', $request->start_date)
-                                                            ->where('end_date', '>=', $request->end_date);
-                                                  });
-                                        })
-                                        ->where('id', '!=', $request->booking_id ?? null)
-                                        ->exists();
-                                }
-                                $employeesCount = \App\Models\RequestEmployee::where('request_id', $request->id)->count();
-                                $availableSeats = null;
-                                if ($audience->seats && $audience->number !== 'ДОТ' && $audience->location !== 'Свободное местоположение') {
-                                    $availableSeats = (int)$audience->seats - $employeesCount;
-                                }
-                            @endphp
-                            <option value="{{ $audience->id }}"
-                                    data-seats="{{ $audience->seats }}"
-                                    {{ old('audience_id', $request->audience_id) == $audience->id ? 'selected' : '' }}
-                                    {{ $isBusy ? 'disabled style="color:#EF4444;"' : '' }}>
-                                {{ $audience->number }} ({{ $audience->location }})
-                                @if($availableSeats !== null)
-                                    — свободно: {{ $availableSeats }}@if($audience->seats) / {{ $audience->seats }}@endif мест
-                                @endif
-                                @if($isBusy) — ЗАНЯТА @endif
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
+<!-- Аудитория -->
+<div class="suzipo-col-2">
+    <label for="audience_id" class="suzipo-label">Аудитория</label>
+    <select name="audience_id" id="audience_id" class="suzipo-field">
+        <option value="">---</option>
+        @foreach($audiences as $audience)
+            @if(!$audience->is_blocked)
+            @php
+                $isBusy = false;
+                if ($request->start_date && $request->end_date) {
+                    $isBusy = \App\Models\Booking::where('audience_id', $audience->id)
+                        ->where(function ($query) use ($request) {
+                            $query->whereBetween('start_date', [$request->start_date, $request->end_date])
+                                  ->orWhereBetween('end_date', [$request->start_date, $request->end_date])
+                                  ->orWhere(function ($query) use ($request) {
+                                      $query->where('start_date', '<=', $request->start_date)
+                                            ->where('end_date', '>=', $request->end_date);
+                                  });
+                        })
+                        ->where('id', '!=', $request->booking_id ?? null)
+                        ->exists();
+                }
+                $employeesCount = \App\Models\RequestEmployee::where('request_id', $request->id)->count();
+                $availableSeats = null;
+                if ($audience->seats && $audience->number !== 'ДОТ' && $audience->location !== 'Свободное местоположение') {
+                    $availableSeats = (int)$audience->seats - $employeesCount;
+                }
+            @endphp
+            <option value="{{ $audience->id }}"
+                    data-seats="{{ $audience->seats }}"
+                    {{ old('audience_id', $request->audience_id) == $audience->id ? 'selected' : '' }}
+                    {{ $isBusy ? 'disabled style="color:#EF4444;"' : '' }}>
+                {{ $audience->number }} ({{ $audience->location }})
+                @if($availableSeats !== null)
+                    — свободно: {{ $availableSeats }}@if($audience->seats) / {{ $audience->seats }}@endif мест
+                @endif
+                @if($isBusy) — ЗАНЯТА @endif
+            </option>
+            @endif
+        @endforeach
+    </select>
+</div>
 
                 <!-- ФИО преподавателя -->
                 <div class="suzipo-col-2">
