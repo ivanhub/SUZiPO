@@ -5,7 +5,7 @@
                 <h2 class="text-lg font-semibold text-gray-900">Редактирование периода отсутствия</h2>
             </div>
 
-            <form action="{{ route('directories.teacher-incapacity.update', $period) }}" method="POST" class="p-6">
+            <form action="{{ route('directories.teacher-incapacity.update', $teacherIncapacity) }}" method="POST" class="p-6"
                 @csrf
                 @method('PUT')
 
@@ -16,7 +16,7 @@
                             required>
                         <option value="">--- Выберите преподавателя ---</option>
                         @foreach($teachers as $teacher)
-                            <option value="{{ $teacher->id }}" {{ old('teacher_id', $period->teacher_id) == $teacher->id ? 'selected' : '' }}>
+                            <option value="{{ $teacher->id }}" {{ old('teacher_id', $teacherIncapacity->teacher_id) == $teacher->id ? 'selected' : '' }}>
                                 {{ $teacher->fio }}
                             </option>
                         @endforeach
@@ -31,7 +31,7 @@
                     <input type="date" 
                            name="date_start" 
                            id="date_start" 
-                           value="{{ old('date_start', $period->date_start ? $period->date_start->format('Y-m-d') : '') }}"
+                           value="{{ old('date_start', $teacherIncapacity->date_start ? $teacherIncapacity->date_start->format('Y-m-d') : '') }}"
                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                            required>
                     @error('date_start')
@@ -44,7 +44,7 @@
                     <input type="date" 
                            name="date_end" 
                            id="date_end" 
-                           value="{{ old('date_end', $period->date_end ? $period->date_end->format('Y-m-d') : '') }}"
+                           value="{{ old('date_end', $teacherIncapacity->date_end ? $teacherIncapacity->date_end->format('Y-m-d') : '') }}"
                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                            required>
                     @error('date_end')
@@ -57,8 +57,8 @@
                     <select name="absence_type" id="absence_type" 
                             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
                             required>
-                        <option value="больничный" {{ old('absence_type', $period->absence_type) == 'больничный' ? 'selected' : '' }}>Больничный</option>
-                        <option value="отпуск" {{ old('absence_type', $period->absence_type) == 'отпуск' ? 'selected' : '' }}>Отпуск</option>
+                        <option value="больничный" {{ old('absence_type', $teacherIncapacity->absence_type) == 'больничный' ? 'selected' : '' }}>Больничный</option>
+                        <option value="отпуск" {{ old('absence_type', $teacherIncapacity->absence_type) == 'отпуск' ? 'selected' : '' }}>Отпуск</option>
                     </select>
                     @error('absence_type')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>

@@ -48,13 +48,13 @@ class TeacherIncapacityPeriodController extends Controller
             ->with('success', 'Период отсутствия добавлен.');
     }
 
-    public function edit(TeacherIncapacityPeriod $period): View
+    public function edit(TeacherIncapacityPeriod $teacherIncapacity): View
     {
         $teachers = RequestsTeachers::orderBy('fio')->get();
-        return view('directories.teacher-incapacity.edit', compact('period', 'teachers'));
+        return view('directories.teacher-incapacity.edit', compact('teacherIncapacity', 'teachers'));
     }
 
-    public function update(Request $request, TeacherIncapacityPeriod $period): RedirectResponse
+    public function update(Request $request, TeacherIncapacityPeriod $teacherIncapacity): RedirectResponse
     {
         $validated = $request->validate([
             'teacher_id' => 'required|exists:requests_teachers,id',
@@ -63,15 +63,15 @@ class TeacherIncapacityPeriodController extends Controller
             'absence_type' => 'required|in:больничный,отпуск',
         ]);
 
-        $period->update($validated);
+        $teacherIncapacity->update($validated);
 
         return redirect()->route('directories.teacher-incapacity.index')
             ->with('success', 'Период отсутствия обновлён.');
     }
 
-    public function destroy(TeacherIncapacityPeriod $period): RedirectResponse
+    public function destroy(TeacherIncapacityPeriod $teacherIncapacity): RedirectResponse
     {
-        $period->delete();
+        $teacherIncapacity->delete();
 
         return redirect()->route('directories.teacher-incapacity.index')
             ->with('success', 'Период отсутствия удалён.');

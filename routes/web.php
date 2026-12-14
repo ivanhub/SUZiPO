@@ -301,7 +301,9 @@ Route::prefix('directories')->name('directories.')->group(function () {
     Route::get('absence-types', [DirectoryController::class, 'absenceTypes'])->name('absence-types');
 
     // Teachers Incapacity Period
-    Route::resource('teacher-incapacity', TeacherIncapacityPeriodController::class);
+Route::resource('teacher-incapacity', TeacherIncapacityPeriodController::class)->parameters([
+    'teacher_incapacity' => 'period'
+]);
 
 
     // Города
