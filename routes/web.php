@@ -38,6 +38,7 @@ use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Auth;
 
 use App\Http\Controllers\TeacherIncapacityPeriodController;
+use App\Http\Controllers\ScheduleController;
 
 use App\Models\Booking;
 
@@ -312,6 +313,9 @@ Route::resource('teacher-incapacity', TeacherIncapacityPeriodController::class)-
     // Курсы
     Route::resource('courses', RequestsCourseController::class);
 });
+
+// Расписания
+Route::get('/schedule', [ScheduleController::class, 'index'])->name('schedule.index');
 
 // Отчеты
 Route::prefix('reports')->name('reports.')->group(function () {

@@ -131,9 +131,10 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
                     </svg>
                 </button>
-                <div x-show="open" x-cloak class="suzipo-nav-dropdown" style="left: auto; right: 0;">
-                    <a href="{{ route('bookings.index') }}" class="suzipo-nav-dropdown-link">Бронирование аудиторий</a>
-                    <div style="margin: 4px 0; border-top: 1px solid var(--border-color);"></div>
+<div x-show="open" x-cloak class="suzipo-nav-dropdown" style="left: auto; right: 0;">
+<a href="{{ route('filament.admin.resources.bookings.index') }}" class="suzipo-nav-dropdown-link">Бронирование аудиторий</a>
+    <a href="{{ route('schedule.index') }}" class="suzipo-nav-dropdown-link {{ request()->routeIs('schedule.index') ? 'active' : '' }}">Расписание</a>
+    <div style="margin: 4px 0; border-top: 1px solid var(--border-color);"></div>
                     <a href="{{ route('admin.users.index') }}" class="suzipo-nav-dropdown-link">Пользователи</a>
                     <a href="{{ route('admin.global-settings') }}" class="suzipo-nav-dropdown-link">Настройки</a>
                     <div style="margin: 4px 0; border-top: 1px solid var(--border-color);"></div>
