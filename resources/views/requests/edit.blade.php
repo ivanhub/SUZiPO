@@ -473,38 +473,53 @@
         @endforeach
     </select>
 </div>
-
-                <!-- ФИО преподавателя -->
-                <div class="suzipo-col-2">
-                    <label for="teacher_id" class="suzipo-label">ФИО преподавателя</label>
-                    <select name="teacher_id" id="teacher_id" class="suzipo-field">
-                        <option value="">---</option>
-                        @foreach($teachers as $teacher)
-                            @php
-                                $isBusy = false;
-                                if ($request->start_date && $request->end_date) {
-                                    $isBusy = \App\Models\Booking::where('teacher_id', $teacher->id)
-                                        ->where(function ($query) use ($request) {
-                                            $query->whereBetween('start_date', [$request->start_date, $request->end_date])
-                                                  ->orWhereBetween('end_date', [$request->start_date, $request->end_date])
-                                                  ->orWhere(function ($query) use ($request) {
-                                                      $query->where('start_date', '<=', $request->start_date)
-                                                            ->where('end_date', '>=', $request->end_date);
-                                                  });
-                                        })
-                                        ->where('id', '!=', $request->booking_id ?? null)
-                                        ->exists();
-                                }
-                            @endphp
-                            <option value="{{ $teacher->id }}"
-                                    {{ old('teacher_id', $request->teacher_id) == $teacher->id ? 'selected' : '' }}
-                                    {{ $isBusy ? 'disabled style="color:#EF4444;"' : '' }}>
-                                {{ $teacher->fio }}@if($isBusy) — ЗАНЯТ @endif
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
+<!-- ФИО преподавателя -->
+<div class="suzipo-col-2">
+    <label for="teacher_id" class="suzipo-label">ФИО преподавателя</label>
+    <select name="teacher_id" id="teacher_id" class="suzipo-field">
+        <option value="">---</option>
+        @foreach($teachers as $teacher)
+            @php
+                $isBusy = false;
+                $isUnavailable = false;
+                
+                if ($request->start_date && $request->end_date) {
+                    // Проверка бронирования
+                    $isBusy = \App\Models\Booking::where('teacher_id', $teacher->id)
+                        ->where(function ($query) use ($request) {
+                            $query->whereBetween('start_date', [$request->start_date, $request->end_date])
+                                  ->orWhereBetween('end_date', [$request->start_date, $request->end_date])
+                                  ->orWhere(function ($query) use ($request) {
+                                      $query->where('start_date', '<=', $request->start_date)
+                                            ->where('end_date', '>=', $request->end_date);
+                                  });
+                        })
+                        ->where('id', '!=', $request->booking_id ?? null)
+                        ->exists();
+                    
+                    // Проверка отсутствия (больничный/отпуск)
+                    $isUnavailable = \App\Models\TeacherIncapacityPeriod::where('teacher_id', $teacher->id)
+                        ->where(function ($query) use ($request) {
+                            $query->whereBetween('date_start', [$request->start_date, $request->end_date])
+                                  ->orWhereBetween('date_end', [$request->start_date, $request->end_date])
+                                  ->orWhere(function ($query) use ($request) {
+                                      $query->where('date_start', '<=', $request->start_date)
+                                            ->where('date_end', '>=', $request->end_date);
+                                  });
+                        })
+                        ->exists();
+                }
+                
+                $isDisabled = $isBusy || $isUnavailable;
+            @endphp
+            <option value="{{ $teacher->id }}"
+                    {{ old('teacher_id', $request->teacher_id) == $teacher->id ? 'selected' : '' }}
+                    {{ $isDisabled ? 'disabled style="color:#EF4444;"' : '' }}>
+                {{ $teacher->fio }}@if($isBusy) — ЗАНЯТ @elseif($isUnavailable) — ОТСУТСТВУЕТ @endif
+            </option>
+        @endforeach
+    </select>
+</div>
                 <!-- Куратор группы -->
                 <div class="suzipo-col-1">
                     <label for="curator_id" class="suzipo-label">Куратор группы</label>
