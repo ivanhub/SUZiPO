@@ -142,7 +142,7 @@
                 </table>
             </div>
             <!-- Пагинация _TableFooter -->
-            @php
+ @php
                 $paginator = $items->appends(request()->query());
                 $curPage   = $paginator->currentPage();
                 $lastPage  = $paginator->lastPage();
@@ -150,13 +150,12 @@
                 $totalRows = $paginator->total();
                 $firstItem = $paginator->firstItem() ?? 0;
 
- // Всегда показываем все лимиты
-    $availableLimits = array(10, 25, 50, 100);
+                $availableLimits = array(10, 20, 50, 100);
 
-    $pages = collect([1, 2, 3, $curPage - 1, $curPage, $curPage + 1, $lastPage - 1, $lastPage])
-        ->filter(fn($p) => $p >= 1 && $p <= $lastPage)
-        ->unique()->sort()->values();
-@endphp
+                $pages = collect(array(1, 2, 3, $curPage - 1, $curPage, $curPage + 1, $lastPage - 1, $lastPage))
+                    ->filter(fn($p) => $p >= 1 && $p <= $lastPage)
+                    ->unique()->sort()->values();
+            @endphp
 
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; padding: 10px 8px 10px 16px; min-height: 56px; gap: 16px; font-size: 14px; color: var(--table-head-text);">
                 <div style="display: flex; align-items: center; gap: 12px;" x-data="{ perPageOpen: false }">
@@ -169,18 +168,21 @@
                         </button>
                         <div x-show="perPageOpen" x-cloak
                              style="position: absolute; bottom: calc(100% + 6px); left: 0; min-width: 96px; padding: 4px; border-radius: 12px; background-color: var(--table-body-bg); border: 1px solid var(--border-color); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.14); z-index: 999;">
-                            @foreach($availableLimits as $limit)
+@foreach($availableLimits as $idx => $limit)
     @php
-        $rangeStart = ($curPage - 1) * $limit + 1;
-        $rangeEnd = min($curPage * $limit, $totalRows);
-        $rangeStart = $rangeStart <= 0 ? 1 : $rangeStart;
+        $rangeStart = $totalRows > 0 ? $firstItem : 0;
+        $rangeEnd = min($rangeStart + $limit - 1, $totalRows);
+        $prevEnd = $idx > 0 ? min($rangeStart + $availableLimits[$idx - 1] - 1, $totalRows) : 0;
     @endphp
-                                <button type="button" onclick="changeDirPerPage({{ $limit }})"
-                                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; {{ $perPage === $limit ? 'background-color: var(--pill-btn-bg); font-weight: 600; color: var(--table-row-text);' : 'background: transparent; color: var(--table-row-text);' }}">
-                                    <span>{{ $totalRows > 0 ? $rangeStart . '-' . $rangeEnd : '0' }}</span>
-                                    @if($perPage === $limit) <span style="color: #D97706;">✓</span> @endif
-                                </button>
-                            @endforeach
+    @if($idx === 0 || $prevEnd < $totalRows)
+        <button type="button" onclick="changeDirPerPage({{ $limit }})"
+                style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; {{ $perPage === $limit ? 'background-color: var(--pill-btn-bg); font-weight: 600; color: var(--table-row-text);' : 'background: transparent; color: var(--table-row-text);' }}">
+            <span>{{ $totalRows > 0 ? $rangeStart . '-' . $rangeEnd : '0' }}</span>
+            @if($perPage === $limit) <span style="color: #D97706;">✓</span> @endif
+        </button>
+    @endif
+@endforeach
+
                         </div>
                     </div>
                     <span>из {{ number_format($totalRows, 0, '', ' ') }}</span>
@@ -211,6 +213,7 @@
                     @endif
                 </div>
             </div>
+
         </div>
     </div>
 

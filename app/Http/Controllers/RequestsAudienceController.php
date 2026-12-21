@@ -12,6 +12,9 @@ class RequestsAudienceController extends Controller
     public function index(Request $request): View
     {
         $search = $request->input('search');
+        $perPage = in_array((int) $request->input('per_page'), array(10, 20, 50, 100))
+            ? (int) $request->input('per_page')
+            : 20;
         
         $audiences = RequestsAudience::when($search, function ($query, $search) {
             return $query->where(function($q) use ($search) {
@@ -22,7 +25,7 @@ class RequestsAudienceController extends Controller
             });
         })
         ->orderBy('number')
-        ->paginate(20);
+        ->paginate($perPage);
 
         return view('directories.audiences.index', compact('audiences'));
     }
