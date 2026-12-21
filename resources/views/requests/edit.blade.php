@@ -536,12 +536,65 @@
                     </select>
                 </div>
 
-                <!-- Резерв -->
-                <div class="suzipo-col-1">
-                    <label for="reserve" class="suzipo-label">Резерв (доступно)</label>
-                    <input type="text" name="reserve" id="reserve" value="{{ old('reserve', $request->reserve) }}"
-                           class="suzipo-field" style="opacity: 0.7; cursor: not-allowed;" readonly>
-                </div>
+
+<!-- Резерв карточка -->
+@php
+    $maxReserve = 0;
+    if ($request->audience && $request->audience->seats) {
+        $maxReserve = (int)round((int)$request->audience->seats * 0.1);
+    }
+    $allocatedReserve = (int)($request->reserve_allocated ?? 0);
+    $availableReserve = $maxReserve - $allocatedReserve;
+@endphp
+
+<div class="suzipo-col-1">
+    <label class="suzipo-label">Резерв</label>
+    
+    @if(auth()->user()->hasAnyRole(['admin', 'stsup', 'ooo chief']))
+    <!-- Вариант с кнопками -->
+    <div style="background-color: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; min-height: 40px; box-sizing: border-box;">
+        
+        <!-- Доступно -->
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <span style="font-size: 12px; color: var(--text-secondary);">Доступно:</span>
+            <span id="reserve" style="font-weight: 600; color: #10B981; font-size: 14px;">
+                {{ $availableReserve }}
+            </span>
+        </div>
+        
+        <!-- Выделено + Кнопки -->
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+            <span style="font-size: 12px; color: var(--text-secondary);">Выделено:</span>
+            <div style="display: flex; align-items: center; gap: 4px;">
+                <button type="button" 
+                        onclick="changeReserveAllocation(-1)"
+                        style="width: 24px; height: 24px; min-width: 24px; border-radius: 8px; background-color: rgba(239, 68, 68, 0.14); color: #EF4444; border: none; cursor: pointer; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;">
+                    −
+                </button>
+                <input type="text" id="reserve_allocated" name="reserve_allocated" 
+                       value="{{ $allocatedReserve }}"
+                       class="suzipo-field" style="text-align: center; font-weight: 600; padding: 2px !important; width: 36px; height: 24px; font-size: 13px;" 
+                       readonly>
+                <button type="button" 
+                        onclick="changeReserveAllocation(1)"
+                        style="width: 24px; height: 24px; min-width: 24px; border-radius: 8px; background-color: rgba(16, 185, 129, 0.14); color: #10B981; border: none; cursor: pointer; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center;">
+                    +
+                </button>
+            </div>
+        </div>
+    </div>
+    @else
+    <!-- Компактный вариант для всех других пользователей -->
+    <div style="background-color: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; height: 40px; box-sizing: border-box;">
+        <span style="font-size: 12px; color: var(--text-secondary);">Доступно:</span>
+        <span id="reserve" style="font-weight: 600; color: #10B981; font-size: 14px;">
+            {{ $availableReserve }}
+        </span>
+    </div>
+    @endif
+</div>
+
+
             </div>
 
             <!-- Нижние кнопки действий -->
@@ -1095,8 +1148,22 @@ function updateReserve() {
     }
     
     // Резерв = 10% от кол-ва мест (округление в большую сторону)
+//    const reserve = Math.round(seats * 0.1);
+//    reserveInput.value = reserve;
+  
+    // Резерв = 10% от кол-ва мест (округление)
     const reserve = Math.round(seats * 0.1);
+    currentMaxReserve = reserve;
+    currentAllocatedReserve = 0;
+    
+    // Сбрасываем выделение
+    const allocatedInput = document.getElementById('reserve_allocated');
+    if (allocatedInput) {
+        allocatedInput.value = 0;
+    }
+    
     reserveInput.value = reserve;
+
 }
 
 // Слушаем изменение аудитории
@@ -1104,6 +1171,29 @@ document.getElementById('audience_id').addEventListener('change', updateReserve)
 
 // Обновляем при загрузке
 updateReserve();
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Переменные для резерва
+    let currentMaxReserve = {{ $maxReserve }};
+    let currentAllocatedReserve = {{ $allocatedReserve }};
+    
+    // Функция изменения выделения
+    window.changeReserveAllocation = function(delta) {
+        const newValue = currentAllocatedReserve + delta;
+        
+        if (newValue < 0 || newValue > currentMaxReserve) {
+            return;
+        }
+        
+        currentAllocatedReserve = newValue;
+        
+        document.getElementById('reserve_allocated').value = currentAllocatedReserve;
+        
+        const availableReserve = currentMaxReserve - currentAllocatedReserve;
+        document.getElementById('reserve').textContent = availableReserve;
+    };
+});
 </script>
 
 </x-layouts.app-with-sidebar>

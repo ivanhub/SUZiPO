@@ -71,7 +71,7 @@ class RoleSeeder extends Seeder
         Role::findByName('ooo admin')->givePermissionTo(['view_requests', 'create_requests', 'edit_requests', 'view_protocols', 'view_reports', 'export_data']);
         
         // ooo chief - как ooo + просмотр отчетов
-        Role::findByName('ooo chief')->givePermissionTo(['view_requests', 'view_protocols', 'view_reports']);
+        Role::findByName('ooo chief')->givePermissionTo(['view_requests', 'edit_requests', 'view_protocols', 'view_reports']);
         
         // urp admin - как urp + редактирование пользователей
         Role::findByName('urp admin')->givePermissionTo(['view_requests', 'create_requests', 'edit_requests', 'view_protocols', 'view_reports', 'export_data', 'view_users']);
