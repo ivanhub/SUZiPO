@@ -56,6 +56,7 @@
                     <col style="width: 4.5%;"> <!-- дата оконч. -->
                     <col style="width: 19%;">
                     <col style="width: 12%;">
+                    <col style="width: 10%;"> <!-- куратор -->
                     <col style="width: 8.5%;"> <!-- автор -->
                     <col style="width: 4.5%;">
                     <col style="width: 7.5%;">
@@ -154,6 +155,7 @@
                         <th>Дата окон.</th>
                         <th>Курс</th>
                         <th>Провайдер</th>
+			<th>Куратор</th>
                         <th>Автор</th>
                         <th>Создана</th>
                         <th style="text-align: center;">Действия</th>
@@ -190,6 +192,9 @@
                         <th style="padding: 4px 6px;">
                             <input type="text" data-filter="provider" value="{{ request('provider') }}" placeholder="Поиск провайдера..." class="suzipo-field req-filter-control" style="height: 30px; padding: 2px 8px !important; font-size: 12px;">
                         </th>
+			<th style="padding: 4px 6px;">
+			    <input type="text" data-filter="curator" value="{{ request('curator') }}" placeholder="Поиск куратора..." class="suzipo-field req-filter-control" style="height: 30px; padding: 2px 8px !important; font-size: 12px;">
+			</th>
                         <th style="padding: 4px 6px;">
                             <input type="text" data-filter="author" value="{{ request('author') }}" placeholder="Поиск автора..." class="suzipo-field req-filter-control" style="height: 30px; padding: 2px 8px !important; font-size: 12px;">
                         </th>
@@ -258,6 +263,25 @@
                             <td style="color: var(--table-row-text);" title="{{ $request->provider->name ?? '' }}">
                                 {{ $request->provider->name ?? '—' }}
                             </td>
+<!-- Куратор -->
+<td style="padding: 4px 6px;">
+    <form action="{{ route('requests.update-curator', $request->id) }}" method="POST" style="margin: 0;">
+        @csrf
+        @method('PUT')
+        <select name="curator_id" 
+                class="suzipo-field" 
+                style="height: 28px; padding: 2px 8px !important; font-size: 11px; width: 100%;"
+                onchange="this.form.submit()"
+                {{ auth()->user()->hasRole('admin') ? '' : 'disabled' }}>
+            <option value="">---</option>
+            @foreach($curators as $curator)
+                <option value="{{ $curator->id }}" {{ $request->curator_id == $curator->id ? 'selected' : '' }}>
+                    {{ $curator->fio }}
+                </option>
+            @endforeach
+        </select>
+    </form>
+</td>
                             <!-- Автор -->
                             <td style="color: var(--table-row-text);" title="{{ $request->user->name ?? '' }}">
                                 {{ $request->user->name ?? '—' }}

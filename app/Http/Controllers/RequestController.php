@@ -32,6 +32,7 @@ class RequestController extends Controller
 
         public function index(\Illuminate\Http\Request $httpRequest): View
     {
+	$curators = RequestsCurator::orderBy('fio')->get();
         // Маппинг английских статусов (из URL или фильтра) на значения в БД
         $statusMap = [
             'created'     => 'Создана',
@@ -102,7 +103,7 @@ class RequestController extends Controller
         $courses = RequestsCourse::orderBy('course')->get();
         $users = \App\Models\User::orderBy('name')->get();
 
-        return view('requests.index', compact('requests', 'providers', 'courses', 'users'));
+        return view('requests.index', compact('requests', 'providers', 'courses', 'users', 'curators'));
     }
 
 
@@ -1166,6 +1167,21 @@ $message = "
             'request_id' => $requestModel->id,
         ]);
     }
+}
+
+
+public function updateCurator(HttpRequest $httpRequest, $id): RedirectResponse
+{
+    $validated = $httpRequest->validate([
+        'curator_id' => 'nullable|exists:requests_curators,id',
+    ]);
+
+    $requestModel = RequestModel::findOrFail($id);
+    $requestModel->update([
+        'curator_id' => $validated['curator_id'] ?? null,
+    ]);
+
+    return redirect()->back()->with('success', 'Куратор заявки обновлён.');
 }
 
 }

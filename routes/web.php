@@ -193,6 +193,11 @@ Route::resource('all-users-sap', AllUserSapController::class)->parameters([
 
 Route::resource('requests', RequestController::class)->middleware('auth');
 
+Route::put('requests/{request}/update-curator', [RequestController::class, 'updateCurator'])
+    ->name('requests.update-curator')
+    ->middleware('auth');
+
+
 Route::post('requests/{id}/request-unlock', [RequestController::class, 'requestUnlock'])
     ->name('requests.request-unlock')
     ->middleware('auth');
