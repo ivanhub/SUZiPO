@@ -31,6 +31,8 @@ class User extends Authenticatable implements LdapAuthenticatable
         'department',
 	'guid',
         'domain',
+	'enable_notifications',   
+        'notification_priority',
     ];
 
     protected $hidden = [
@@ -49,6 +51,7 @@ class User extends Authenticatable implements LdapAuthenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'enable_notifications' => 'boolean',  
         ];
     }
 
