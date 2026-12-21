@@ -21,6 +21,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request as HttpRequest;
 use Illuminate\View\View;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
@@ -343,7 +344,6 @@ private function getEnglishStatus(string $russianStatus): string
             'activities'
         ]);
         $reserve = null;
-        if ($request->audience_id) {
             if ($request->audience_id) {
  		   $seats = $request->audience ? $request->audience->seats : null;
 		    if ($seats) {
@@ -351,7 +351,7 @@ private function getEnglishStatus(string $russianStatus): string
             $reserve = (int)round((int)$seats * 0.1);
     }
 }
-        }
+        
 
         return view('requests.show', compact('request', 'reserve'));
     }
@@ -491,6 +491,14 @@ if ($request->audience_id) {
         }
 
         $requestModel->update($validated);
+// Если аудитория изменилась — отправляем уведомление
+if ($requestModel->wasChanged('audience_id')) {
+    $this->notifyAudienceChanged(
+        $requestModel,
+        (int)$requestModel->getOriginal('audience_id'),
+        (int)$requestModel->audience_id
+    );
+}
 
         // Если заявка была отправлена и её редактирует группа ooo/ooo admin/ooo chief
         if ($wasSent && auth()->user()->hasAnyRole(['ooo', 'ooo admin', 'ooo chief'])) {
@@ -1100,4 +1108,64 @@ if ($request->audience_id) {
 
         return redirect()->back()->with('error', 'Не удалось откатить изменения');
     }
+
+private function notifyAudienceChanged(RequestModel $requestModel, int $oldAudienceId, int $newAudienceId): void
+{
+    $recipients = \App\Support\NotificationRecipient::getAll();
+    
+    if ($recipients->isEmpty()) {
+        \Illuminate\Support\Facades\Log::warning('Нет получателей для уведомления об изменении аудитории');
+        return;
+    }
+
+    $oldAudience = \App\Models\RequestsAudience::find($oldAudienceId);
+    $newAudience = \App\Models\RequestsAudience::find($newAudienceId);
+    
+    $teacher = $requestModel->teacher;
+    $user = auth()->user();
+    
+    $subject = "Изменение аудитории в заявке #{$requestModel->req_id}";
+
+$message = "
+    <h2>Изменение аудитории в заявке</h2>
+    
+    <p><strong>Заявка:</strong> #{$requestModel->req_id}</p>
+    <p><strong>Курс:</strong> " . (optional($requestModel->course)->course ?: '—') . "</p>
+    
+    <hr>
+    
+    <p><strong>Старая аудитория:</strong> " . ($oldAudience->number ?: '—') . " (" . ($oldAudience->location ?: '—') . ")</p>
+    <p><strong>Новая аудитория:</strong> " . ($newAudience->number ?: '—') . " (" . ($newAudience->location ?: '—') . ")</p>
+    
+    <hr>
+    
+    <p><strong>Преподаватель:</strong> " . (optional($requestModel->teacher)->fio ?: '—') . "</p>
+    <p><strong>Даты:</strong> " . ($requestModel->start_date ? $requestModel->start_date->format('d.m.Y') : '—') . " — " . ($requestModel->end_date ? $requestModel->end_date->format('d.m.Y') : '—') . "</p>
+    
+    <hr>
+    
+    <p><strong>Изменил:</strong> " . ($user->name ?: '—') . "</p>
+    <p><strong>Время:</strong> " . now()->format('d.m.Y H:i') . "</p>
+";
+
+    try {
+        foreach ($recipients as $recipient) {
+            \Illuminate\Support\Facades\Mail::html($message, function ($mail) use ($recipient, $subject) {
+                $mail->to($recipient->email)
+                     ->subject($subject);
+            });
+        }
+
+        \Illuminate\Support\Facades\Log::info('Уведомление об изменении аудитории отправлено', [
+            'to' => $recipients->pluck('email')->implode(', '),
+            'request_id' => $requestModel->id,
+        ]);
+    } catch (\Exception $e) {
+        \Illuminate\Support\Facades\Log::error('Ошибка отправки уведомления об изменении аудитории', [
+            'error' => $e->getMessage(),
+            'request_id' => $requestModel->id,
+        ]);
+    }
+}
+
 }

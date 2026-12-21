@@ -69,6 +69,13 @@ class EditProfile extends Page implements HasSchemas
 
         $user->save();
 
+    // Уведомление об успешном сохранении
+    \Filament\Notifications\Notification::make()
+        ->title('Изменения сохранены')
+        ->success()
+        ->send();
+
+
         redirect()->back();
     }
 
