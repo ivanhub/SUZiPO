@@ -95,6 +95,20 @@
                         class="suzipo-field" style="opacity: 0.7; cursor: not-allowed;" readonly>
                 </div>
 
+<!-- Ряд: Вид обучения в СРО-->
+<div class="suzipo-col-2">
+    <label for="learning_type_id" class="suzipo-label">Вид обучения в СРО</label>
+    <select name="learning_type_id" id="learning_type_id" class="suzipo-field">
+        <option value="">---</option>
+        @foreach($learningTypes as $type)
+            <option value="{{ $type->id }}" {{ old('learning_type_id') == $type->id ? 'selected' : '' }}>{{ $type->name }}</option>
+        @endforeach
+    </select>
+</div>
+
+<!-- Заполняем остаток ряда пустыми колонками -->
+<div class="suzipo-col-2"></div>
+<div class="suzipo-col-2"></div>
                 <!-- Ряд 2: Форма образования, ИТР/рабочие, С отрывом от производства -->
                 <div class="suzipo-col-2">
                     <label for="education_form" class="suzipo-label">Форма образования</label>
@@ -907,17 +921,6 @@
                         <option value="">---</option>
                         @foreach($learningResources as $resource)
                             <option value="{{ $resource->id }}" {{ old('learning_resource_id') == $resource->id ? 'selected' : '' }}>{{ $resource->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <!-- Вид обучения/оценки -->
-                <div class="suzipo-col-2">
-                    <label for="learning_type_id" class="suzipo-label">Вид обучения/оценки</label>
-                    <select name="learning_type_id" id="learning_type_id" class="suzipo-field">
-                        <option value="">---</option>
-                        @foreach($learningTypes as $type)
-                            <option value="{{ $type->id }}" {{ old('learning_type_id') == $type->id ? 'selected' : '' }}>{{ $type->name }}</option>
                         @endforeach
                     </select>
                 </div>

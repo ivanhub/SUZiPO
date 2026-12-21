@@ -20,14 +20,14 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Директива для роли URP (urp, urp admin, admin)
+        // Директива для роли URP (urp, urp admin, admin, stsup)
         Blade::if('urp', function () {
-            return auth()->user() && auth()->user()->hasAnyRole(['urp', 'urp admin', 'admin']);
+            return auth()->user() && auth()->user()->hasAnyRole(['urp', 'urp admin', 'admin', 'stsup']);
         });
 
-        // Директива для роли OOO (ooo, ooo admin, ooo chief, admin)
+        // Директива для роли OOO (ooo, ooo admin, ooo chief, admin, stsup)
         Blade::if('ooo', function () {
-            return auth()->user() && auth()->user()->hasAnyRole(['ooo', 'ooo admin', 'ooo chief', 'admin']);
+            return auth()->user() && auth()->user()->hasAnyRole(['ooo', 'ooo admin', 'ooo chief', 'admin', 'stsup']);
         });
 
         // Директива для роли ADMIN (только admin)
@@ -35,12 +35,12 @@ class AppServiceProvider extends ServiceProvider
             return auth()->user() && auth()->user()->hasRole('admin');
         });
 
-        // Директива для роли OOKOIT (ookoit, admin)
+        // Директива для роли OOKOIT (ookoit, admin, stsup)
         Blade::if('ookoit', function () {
             return auth()->user() && auth()->user()->hasAnyRole(['ookoit', 'admin']);
         });
 
-        // Директива для роли METODIST (metodist, admin)
+        // Директива для роли METODIST (metodist, admin, stsup)
         Blade::if('metodist', function () {
             return auth()->user() && auth()->user()->hasAnyRole(['metodist', 'admin']);
         });
@@ -61,11 +61,9 @@ class AppServiceProvider extends ServiceProvider
                 Config::set('ldap.connections.default', $ldapConfig);
 
                 // Перезаписываем соединение в LdapRecord с актуальной структурой опций
-		Container::addConnection(new Connection($ldapConfig), 'default');
+                Container::addConnection(new Connection($ldapConfig), 'default');
             }
         }
-
-
 
     }
 }

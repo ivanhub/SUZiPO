@@ -21,6 +21,7 @@ class RoleSeeder extends Seeder
             'ooo admin',
             'ooo chief',
             'urp admin',
+	    'stsup',
         ];
 
         foreach ($roles as $roleName) {
@@ -75,7 +76,10 @@ class RoleSeeder extends Seeder
         // urp admin - как urp + редактирование пользователей
         Role::findByName('urp admin')->givePermissionTo(['view_requests', 'create_requests', 'edit_requests', 'view_protocols', 'view_reports', 'export_data', 'view_users']);
 
-        // Создаем пользователей для каждой роли
+	// stsup - права как у urp + ooo (БЕЗ удаления и управления пользователями)
+	Role::findByName('stsup')->givePermissionTo(['view_requests', 'create_requests', 'edit_requests', 'view_protocols', 'view_reports', 'export_data','view_directories','edit_directories']);
+
+        // Создаем пользователей для каждой роли //TEMP
         $this->createUsersForRole('admin', 'admin', 3);
         $this->createUsersForRole('urp', 'urp', 3);
         $this->createUsersForRole('ooo', 'ooo', 3);
@@ -84,6 +88,7 @@ class RoleSeeder extends Seeder
         $this->createUsersForRole('ooo admin', 'oooadmin', 3);
         $this->createUsersForRole('ooo chief', 'ooochief', 3);
         $this->createUsersForRole('urp admin', 'urpadmin', 3);
+        $this->createUsersForRole('stsup', 'stsup', 2);   
 
         // Добавляем конкретных специалистов для роли ooo
         $this->createSpecificUsersForOoo();
@@ -97,13 +102,18 @@ class RoleSeeder extends Seeder
         for ($i = 0; $i < $count; $i++) {
             $email = $prefix . ($i > 0 ? $i : '') . '@suzipo.ru';
             
-            $user = User::factory()->create([
+//            $user = User::factory()->create([
+              $user = User::firstOrCreate(   ['email' => $email], [
                 'name' => ucfirst($roleName) . ' User ' . ($i + 1),
                 'email' => $email,
                 'password' => bcrypt('p123'),
             ]);
-            
+
+        //  $user->assignRole($roleName);   
+        if (!$user->hasRole($roleName)) {
             $user->assignRole($roleName);
+        }
+         
         }
     }
 
@@ -129,25 +139,36 @@ class RoleSeeder extends Seeder
         ];
 
         foreach ($specialists as $specialist) {
-            $user = User::factory()->create([
+          //  $user = User::factory()->create([
+          $user = User::firstOrCreate(
+            ['email' => $specialist['email']], [
                 'name' => $specialist['name'],
                 'email' => $specialist['email'],
                 'password' => bcrypt('p123'),
             ]);
             
+          //  $user->assignRole('ooo');
+	   if (!$user->hasRole('ooo')) {
             $user->assignRole('ooo');
+           }
         }
     }
 
     private function createMainOooUser(): void
     {
         // Пользователь для уведомлений ООО
-        $mainOoo = User::factory()->create([
+    //    $mainOoo = User::factory()->create([
+  $mainOoo = User::firstOrCreate(
+        ['email' => 'mainooo@suzipo.ru'],
+        [
             'name' => 'Для уведомлений ООО',
             'email' => 'mainooo@suzipo.ru',
             'password' => bcrypt('p123'),
         ]);
         
+//        $mainOoo->assignRole('ooo');
+ if (!$mainOoo->hasRole('ooo')) {
         $mainOoo->assignRole('ooo');
+    }
     }
 }
