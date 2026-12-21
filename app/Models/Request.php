@@ -53,6 +53,7 @@ class Request extends Model
         'teacher_id',
         'curator_id',
         'reserve',
+	'reserve_allocated',
     ];
 
     protected $casts = [

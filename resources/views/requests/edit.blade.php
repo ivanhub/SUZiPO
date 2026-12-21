@@ -437,44 +437,46 @@
 <!-- Аудитория -->
 <div class="suzipo-col-2">
     <label for="audience_id" class="suzipo-label">Аудитория</label>
-    <select name="audience_id" id="audience_id" class="suzipo-field">
-        <option value="">---</option>
-        @foreach($audiences as $audience)
-            @if(!$audience->is_blocked)
-            @php
-                $isBusy = false;
-                if ($request->start_date && $request->end_date) {
-                    $isBusy = \App\Models\Booking::where('audience_id', $audience->id)
-                        ->where(function ($query) use ($request) {
-                            $query->whereBetween('start_date', [$request->start_date, $request->end_date])
-                                  ->orWhereBetween('end_date', [$request->start_date, $request->end_date])
-                                  ->orWhere(function ($query) use ($request) {
-                                      $query->where('start_date', '<=', $request->start_date)
-                                            ->where('end_date', '>=', $request->end_date);
-                                  });
-                        })
-                        ->where('id', '!=', $request->booking_id ?? null)
-                        ->exists();
-                }
-                $employeesCount = \App\Models\RequestEmployee::where('request_id', $request->id)->count();
-                $availableSeats = null;
-                if ($audience->seats && $audience->number !== 'ДОТ' && $audience->location !== 'Свободное местоположение') {
-                    $availableSeats = (int)$audience->seats - $employeesCount;
-                }
-            @endphp
-            <option value="{{ $audience->id }}"
-                    data-seats="{{ $audience->seats }}"
-                    {{ old('audience_id', $request->audience_id) == $audience->id ? 'selected' : '' }}
-                    {{ $isBusy ? 'disabled style="color:#EF4444;"' : '' }}>
-                {{ $audience->number }} ({{ $audience->location }})
-                @if($availableSeats !== null)
-                    — свободно: {{ $availableSeats }}@if($audience->seats) / {{ $audience->seats }}@endif мест
-                @endif
-                @if($isBusy) — ЗАНЯТА @endif
-            </option>
+<select name="audience_id" id="audience_id" class="suzipo-field">
+    <option value="">---</option>
+    @foreach($audiences as $audience)
+        @if(!$audience->is_blocked)
+        @php
+            $isBusy = false;
+            if ($request->start_date && $request->end_date) {
+                $isBusy = \App\Models\Booking::where('audience_id', $audience->id)
+                    ->where(function ($query) use ($request) {
+                        $query->whereBetween('start_date', [$request->start_date, $request->end_date])
+                              ->orWhereBetween('end_date', [$request->start_date, $request->end_date])
+                              ->orWhere(function ($query) use ($request) {
+                                  $query->where('start_date', '<=', $request->start_date)
+                                        ->where('end_date', '>=', $request->end_date);
+                              });
+                    })
+                    ->where('id', '!=', $request->booking_id ?? null)
+                    ->exists();
+            }
+            $employeesCount = \App\Models\RequestEmployee::where('request_id', $request->id)->count();
+            $reserveCount = $audience->seats ? (int)round((int)$audience->seats * 0.1) : 0;
+            $availableSeats = null;
+            if ($audience->seats && $audience->number !== 'ДОТ' && $audience->location !== 'Свободное местоположение') {
+                $availableSeats = (int)$audience->seats - $employeesCount - $reserveCount;
+            }
+        @endphp
+        <option value="{{ $audience->id }}"
+                data-seats="{{ $audience->seats }}"
+		data-employees="{{ $employeesCount }}"
+                {{ old('audience_id', $request->audience_id) == $audience->id ? 'selected' : '' }}
+                {{ $isBusy ? 'disabled style="color:#EF4444;"' : '' }}>
+            {{ $audience->number }} ({{ $audience->location }})
+            @if($availableSeats !== null)
+                — свободно: {{ $availableSeats }} / {{ (int)$audience->seats - $reserveCount }} мест (резерв: {{ $reserveCount }})
             @endif
-        @endforeach
-    </select>
+            @if($isBusy) — ЗАНЯТА @endif
+        </option>
+        @endif
+    @endforeach
+</select>
 </div>
 <!-- ФИО преподавателя -->
 <div class="suzipo-col-2">
@@ -1126,73 +1128,105 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-// Функция для обновления резерва
+// Глобальные переменные
+let currentMaxReserve = 0;
+let currentAllocatedReserve = 0;
+
+// Обновление резерва при смене аудитории
 function updateReserve() {
     const audienceSelect = document.getElementById('audience_id');
     const reserveInput = document.getElementById('reserve');
     const selectedAudienceId = audienceSelect.value;
     
     if (!selectedAudienceId) {
-        reserveInput.value = '';
+        reserveInput.textContent = '';
         return;
     }
     
-    // Находим выбранную аудиторию
     const selectedOption = audienceSelect.options[audienceSelect.selectedIndex];
     const seats = selectedOption.dataset.seats ? parseInt(selectedOption.dataset.seats) : 0;
     
-    // Если seats не заполнено (ДОТ) - резерв пустой
     if (!seats || seats === 0) {
-        reserveInput.value = '';
+        reserveInput.textContent = '';
         return;
     }
     
-    // Резерв = 10% от кол-ва мест (округление в большую сторону)
-//    const reserve = Math.round(seats * 0.1);
-//    reserveInput.value = reserve;
-  
-    // Резерв = 10% от кол-ва мест (округление)
     const reserve = Math.round(seats * 0.1);
     currentMaxReserve = reserve;
-    currentAllocatedReserve = 0;
+    currentAllocatedReserve = {{ $allocatedReserve }};
     
-    // Сбрасываем выделение
     const allocatedInput = document.getElementById('reserve_allocated');
     if (allocatedInput) {
-        allocatedInput.value = 0;
+
+       allocatedInput.value = currentAllocatedReserve;
     }
     
-    reserveInput.value = reserve;
 
+    const availableReserve = currentMaxReserve - currentAllocatedReserve;
+    reserveInput.textContent = availableReserve;
+    
+    updateAudienceOptions();
 }
 
-// Слушаем изменение аудитории
+// Обновление текстов в выпадающем списке
+function updateAudienceOptions() {
+    const audienceSelect = document.getElementById('audience_id');
+    
+    if (!audienceSelect) return;
+    
+    // Получаем выбранную аудиторию
+    const selectedOption = audienceSelect.options[audienceSelect.selectedIndex];
+    if (!selectedOption.value) return;
+    
+    const seats = parseInt(selectedOption.dataset.seats) || 0;
+    const employees = parseInt(selectedOption.dataset.employees) || 0;
+    
+    const reserve = Math.round(seats * 0.1);
+    const allocated = currentAllocatedReserve;
+    
+    // Свободно = (мест - резерв) - сотрудники + выделенный_резерв
+    const free = (seats - reserve) - employees + allocated;
+    
+    // Мест = (мест - резерв) + выделенный_резерв
+    const total = (seats - reserve) + allocated;
+    
+    // Остаток резерва
+    const reserveLeft = reserve - allocated;
+    
+    // Обновляем текст выбранной опции
+    selectedOption.textContent = `${selectedOption.textContent.split('—')[0].trim()} — свободно: ${free}/${total} мест (резерв: ${reserveLeft})`;
+}
+
+// ОДНА функция для + и −
+function changeReserveAllocation(delta) {
+   console.log('changeReserveAllocation called, delta =', delta);
+    console.log('currentAllocatedReserve before =', currentAllocatedReserve);
+    console.log('currentMaxReserve =', currentMaxReserve);
+
+    const newValue = currentAllocatedReserve + delta;
+    
+    if (newValue < 0 || newValue > currentMaxReserve) {
+        return;
+    }
+    
+    currentAllocatedReserve = newValue;
+    
+    document.getElementById('reserve_allocated').value = currentAllocatedReserve;
+    
+    const availableReserve = currentMaxReserve - currentAllocatedReserve;
+    document.getElementById('reserve').textContent = availableReserve;
+    
+    updateAudienceOptions();
+}
+
+// Слушаем смену аудитории
 document.getElementById('audience_id').addEventListener('change', updateReserve);
 
-// Обновляем при загрузке
+// Инициализация при загрузке
 updateReserve();
 
-
-document.addEventListener('DOMContentLoaded', function() {
-    // Переменные для резерва
-    let currentMaxReserve = {{ $maxReserve }};
-    let currentAllocatedReserve = {{ $allocatedReserve }};
-    
-    // Функция изменения выделения
-    window.changeReserveAllocation = function(delta) {
-        const newValue = currentAllocatedReserve + delta;
-        
-        if (newValue < 0 || newValue > currentMaxReserve) {
-            return;
-        }
-        
-        currentAllocatedReserve = newValue;
-        
-        document.getElementById('reserve_allocated').value = currentAllocatedReserve;
-        
-        const availableReserve = currentMaxReserve - currentAllocatedReserve;
-        document.getElementById('reserve').textContent = availableReserve;
-    };
+document.getElementById('request-edit-form').addEventListener('submit', function() {
+    console.log('reserve_allocated value:', document.getElementById('reserve_allocated').value);
 });
 </script>
 

@@ -533,7 +533,7 @@ private function checkAccess(int $requestId): void
     
     // Если заявка в статусе "Создана" - только urp, urp admin, admin могут управлять сотрудниками
     if ($request->status === 'Создана' || $request->status === 'created') {
-        if (!$user->hasAnyRole(['urp', 'urp admin', 'ooo'])) {
+        if (!$user->hasAnyRole(['urp', 'urp admin', 'ooo', 'ooo chief', 'ooo admin'])) {
             abort(403, 'У вас нет прав на добавление сотрудников в заявку в статусе "Создана"');
         }
     }

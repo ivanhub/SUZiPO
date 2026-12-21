@@ -229,6 +229,7 @@ private function getEnglishStatus(string $russianStatus): string
             'new_profession_name' => 'nullable|string|max:500',
             'req_prefix' => 'nullable|string|max:10',
             'matrix_num' => 'nullable|integer|in:1,2,3,4,5',
+	    'reserve_allocated' => 'nullable|integer|min:0',
         ]);
 
         // Создание нового курса
@@ -443,6 +444,7 @@ if ($request->audience_id) {
             'new_course_name' => 'nullable|string|max:500',
             'new_profession_name' => 'nullable|string|max:500',
             'matrix_num' => 'nullable|integer|in:1,2,3,4,5',
+	    'reserve_allocated' => 'nullable|integer|min:0',
         ]);
 
         if (!empty($validated['new_course_name'])) {
@@ -497,7 +499,8 @@ if ($request->audience_id) {
         } else {
             $validated['issue_date'] = null;
         }
-
+        //dd($validated);
+	//dd
         $requestModel->update($validated);
 // Если аудитория изменилась — отправляем уведомление
 if ($requestModel->wasChanged('audience_id')) {
