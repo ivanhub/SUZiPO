@@ -95,6 +95,12 @@ class RequestController extends Controller
                     $sub->whereRaw("TRANSLATE(CAST(name AS TEXT), '{$upper}', '{$lower}') LIKE ?", ["%{$needle}%"]);
                 });
             })
+	->when($httpRequest->filled('curator'), function ($query) use ($httpRequest, $upper, $lower) {
+	    $needle = mb_strtolower(trim($httpRequest->input('curator')), 'UTF-8');
+	    return $query->whereHas('curator', function ($sub) use ($upper, $lower, $needle) {
+	    $sub->whereRaw("TRANSLATE(CAST(fio AS TEXT), '{$upper}', '{$lower}') LIKE ?", ["%{$needle}%"]);
+	    });
+	})
             ->orderByDesc('id')
             ->paginate($perPage)
             ->withQueryString();
@@ -102,6 +108,7 @@ class RequestController extends Controller
         $providers = RequestsProvider::orderBy('name')->get();
         $courses = RequestsCourse::orderBy('course')->get();
         $users = \App\Models\User::orderBy('name')->get();
+	$curators = RequestsCurator::orderBy('fio')->get();  
 
         return view('requests.index', compact('requests', 'providers', 'courses', 'users', 'curators'));
     }
