@@ -39,7 +39,14 @@ class RequestsAudienceController extends Controller
             'location' => 'nullable|string|max:500',
             'responsible_person' => 'nullable|string|max:500',
             'seats' => 'nullable|string|max:50',
-	    'is_blocked' => 'nullable|boolean',  
+	    'is_blocked' => 'nullable|boolean',
+'note' => 'nullable|string|max:1000',
+'computers' => 'nullable|string|max:100',
+'po1' => 'nullable|string|max:500',
+'pc_po1' => 'nullable|string|max:100',
+'po2' => 'nullable|string|max:500',
+'pc_po2' => 'nullable|string|max:100',
+'access_to_is' => 'nullable|string|max:1000',  
         ]);
         $validated['is_blocked'] = $request->has('is_blocked');
         RequestsAudience::create($validated);
@@ -61,6 +68,13 @@ class RequestsAudienceController extends Controller
             'responsible_person' => 'nullable|string|max:500',
             'seats' => 'nullable|string|max:50',
             'is_blocked' => 'nullable|boolean',  
+'note' => 'nullable|string|max:1000',
+'computers' => 'nullable|string|max:100',
+'po1' => 'nullable|string|max:500',
+'pc_po1' => 'nullable|string|max:100',
+'po2' => 'nullable|string|max:500',
+'pc_po2' => 'nullable|string|max:100',
+'access_to_is' => 'nullable|string|max:1000',
         ]);
 
         $validated['is_blocked'] = $request->has('is_blocked');

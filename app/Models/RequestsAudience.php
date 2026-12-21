@@ -15,6 +15,13 @@ protected $fillable = [
     'responsible_person',
     'seats',
     'is_blocked',  
+    'note',
+    'computers',
+    'po1',
+    'pc_po1',
+    'po2',
+    'pc_po2',
+    'access_to_is',
 ];
 
 protected $casts = [

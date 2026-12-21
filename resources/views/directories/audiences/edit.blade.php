@@ -57,6 +57,52 @@
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
                 </div>
+
+
+<div class="mb-4">
+    <label for="note" class="block text-sm font-medium text-gray-700 mb-2">Примечание</label>
+    <textarea name="note" id="note" rows="2"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">{{ old('note', $audience->note) }}</textarea>
+</div>
+
+<div class="mb-4">
+    <label for="computers" class="block text-sm font-medium text-gray-700 mb-2">Кол-во компьютеров</label>
+    <input type="text" name="computers" id="computers" value="{{ old('computers', $audience->computers) }}"
+           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+</div>
+
+<div class="grid grid-cols-2 gap-4">
+    <div class="mb-4">
+        <label for="po1" class="block text-sm font-medium text-gray-700 mb-2">ПО 1</label>
+        <input type="text" name="po1" id="po1" value="{{ old('po1', $audience->po1) }}"
+               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+    </div>
+    <div class="mb-4">
+        <label for="pc_po1" class="block text-sm font-medium text-gray-700 mb-2">ПК для ПО 1</label>
+        <input type="text" name="pc_po1" id="pc_po1" value="{{ old('pc_po1', $audience->pc_po1) }}"
+               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+    </div>
+</div>
+
+<div class="grid grid-cols-2 gap-4">
+    <div class="mb-4">
+        <label for="po2" class="block text-sm font-medium text-gray-700 mb-2">ПО 2</label>
+        <input type="text" name="po2" id="po2" value="{{ old('po2', $audience->po2) }}"
+               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+    </div>
+    <div class="mb-4">
+        <label for="pc_po2" class="block text-sm font-medium text-gray-700 mb-2">ПК для ПО 2</label>
+        <input type="text" name="pc_po2" id="pc_po2" value="{{ old('pc_po2', $audience->pc_po2) }}"
+               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+    </div>
+</div>
+
+<div class="mb-4">
+    <label for="access_to_is" class="block text-sm font-medium text-gray-700 mb-2">Доступ к ИС</label>
+    <textarea name="access_to_is" id="access_to_is" rows="2"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">{{ old('access_to_is', $audience->access_to_is) }}</textarea>
+</div>
+
  <!--Checkbox-->
 <div class="mb-4">
     <label class="flex items-center gap-3 text-sm font-medium text-gray-700">
