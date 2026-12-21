@@ -37,6 +37,7 @@ class ImportAudiencesFromExcel extends Command
         $created = 0;
         $errors = [];
         $totalRows = count($rows);
+        $lastAudience = null;
 
         // Пропускаем заголовок (первая строка)
         for ($i = 1; $i < $totalRows; $i++) {
@@ -50,12 +51,24 @@ class ImportAudiencesFromExcel extends Command
             $po = $row[5] ?? '';
             $accessIs = $row[6] ?? '';
 
-            if (empty($audienceNumber) && empty($seats) && empty($po)) {
-                continue; // Пропускаем пустые строки
+            // Если номер аудитории пустой — это продолжение предыдущей (ПО 2)
+            if (empty($audienceNumber) && $lastAudience) {
+                // Заполняем ПО 2
+                if (!empty($po)) {
+                    $lastAudience->update([
+                        'po2' => $po,
+                        'pc_po2' => $pcCol5 ?: null,
+                    ]);
+                    $this->line("  ✓ ПО 2 добавлено: {$lastAudience->number} → {$po}");
+                }
+                continue;
             }
 
-            // Разбираем номер аудитории (может быть "4102" или "304 Пыть-Ях" или "Пыть-Ях")
-            // Ищем по первому слову, если это число
+            if (empty($audienceNumber)) {
+                continue;
+            }
+
+            // Разбираем номер аудитории (может быть "4102" или "304 Пыть-Ях")
             $numberPart = preg_match('/^\d+/', $audienceNumber, $matches) ? $matches[0] : $audienceNumber;
             $location = '';
             if ($numberPart !== $audienceNumber) {
@@ -75,10 +88,10 @@ class ImportAudiencesFromExcel extends Command
             ];
 
             if ($audience) {
-                // Обновляем существующую
                 $audience->update($data);
                 $updated++;
                 $this->line("  ✓ Обновлена: {$audience->number}");
+                $lastAudience = $audience;
             } else {
                 // Создаём новую
                 $data['number'] = $numberPart;
@@ -86,11 +99,13 @@ class ImportAudiencesFromExcel extends Command
                     $data['location'] = $location;
                 }
                 try {
-                    RequestsAudience::create($data);
+                    $audience = RequestsAudience::create($data);
                     $created++;
                     $this->line("  + Создана: {$numberPart}");
+                    $lastAudience = $audience;
                 } catch (\Exception $e) {
                     $errors[] = "Аудитория {$numberPart}: {$e->getMessage()}";
+                    $lastAudience = null;
                 }
             }
 

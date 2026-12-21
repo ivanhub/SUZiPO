@@ -91,4 +91,10 @@ class RequestsAudienceController extends Controller
         return redirect()->route('directories.audiences.index')
             ->with('success', 'Аудитория удалена успешно.');
     }
+
+public function show(RequestsAudience $audience): View
+{
+    return view('directories.audiences.show', compact('audience'));
+}
+
 }

@@ -518,9 +518,10 @@ if ($requestModel->wasChanged('audience_id')) {
         }
 
         // Отправляем уведомление новому куратору
-        if ($requestModel->curator_id) {
-            $this->notifyCuratorAssigned($requestModel);
-        }
+// Отправляем уведомление только если куратор ИЗМЕНИЛСЯ
+if ($requestModel->wasChanged('curator_id') && $requestModel->curator_id) {
+    $this->notifyCuratorAssigned($requestModel);
+}
         // Создание или обновление бронирования
         if ($requestModel->audience_id && $requestModel->teacher_id && $requestModel->start_date) {
             $this->createOrUpdateBooking($requestModel);
