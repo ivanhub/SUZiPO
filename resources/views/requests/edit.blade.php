@@ -567,10 +567,12 @@
         </template>
     </div>
 </div>
+
 <!-- ФИО преподавателя -->
 <div class="suzipo-col-2">
     <label for="teacher_id" class="suzipo-label">ФИО преподавателя</label>
-    <select name="teacher_id" id="teacher_id" class="suzipo-field">
+    <select name="teacher_id" id="teacher_id" class="suzipo-field" 
+            x-data @change="document.dispatchEvent(new CustomEvent('teacher-selected', { detail: { value: $event.target.value } }))">
         <option value="">---</option>
         @foreach($teachers as $teacher)
             @php
@@ -607,13 +609,32 @@
                 $isDisabled = $isBusy || $isUnavailable;
             @endphp
             <option value="{{ $teacher->id }}"
+                    data-status="{{ $teacher->status }}"
                     {{ old('teacher_id', $request->teacher_id) == $teacher->id ? 'selected' : '' }}
                     {{ $isDisabled ? 'disabled style="color:#EF4444;"' : '' }}>
                 {{ $teacher->fio }}@if($isBusy) — ЗАНЯТ @elseif($isUnavailable) — ОТСУТСТВУЕТ @endif
             </option>
         @endforeach
     </select>
+
+    <!-- Блок со статусом преподавателя -->
+    <div x-data="teacherStatus()" x-init="init()">
+        <template x-if="status">
+            <div x-show="showStatus" x-cloak
+                 style="margin-top: 10px; padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; gap: 8px;"
+                 :style="statusStyle">
+                <span style="display: flex; align-items: center; gap: 8px;">
+                    <span x-text="statusIcon" style="font-size: 16px;"></span>
+                    <span>
+                        <span style="color: var(--text-secondary); font-weight: 400;">Статус: </span>
+                        <strong x-text="status"></strong>
+                    </span>
+                </span>
+            </div>
+        </template>
+    </div>
 </div>
+
                 <!-- Куратор группы -->
                 <div class="suzipo-col-1">
                     <label for="curator_id" class="suzipo-label">Куратор группы</label>
@@ -1198,7 +1219,10 @@ document.addEventListener('DOMContentLoaded', function() {
             teacherSelect.value = currentValue;
         }
     }
-
+    // Обновляем статус преподавателя
+    document.dispatchEvent(new CustomEvent('teacher-selected', { 
+        detail: { value: teacherSelect.value } 
+    }));
     // Слушаем изменения дат
     startDateInput.addEventListener('change', function() {
         updateAudiences();
@@ -1383,6 +1407,65 @@ function audienceInfo() {
         }
     };
 }
+function teacherStatus() {
+    return {
+        status: '',
+        showStatus: true,
+        
+        // Единый стиль для всех статусов (как у "Совместитель")
+        get statusStyle() {
+            return {
+                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                border: '1px solid rgba(245, 158, 11, 0.3)',
+                color: '#F59E0B'
+            };
+        },
+        
+        // Иконки для разных статусов (оставляем разные для наглядности)
+        get statusIcon() {
+            const icons = {
+                'штатный преподаватель': '✅',
+                'внутренний тренер': '📋',
+                'договор гпх': '📄',
+                'совместитель': '🕐'
+            };
+            
+            const normalizedStatus = this.status ? this.status.toLowerCase() : '';
+            return icons[normalizedStatus] || 'ℹ️';
+        },
+        
+        init() {
+            // Слушаем событие изменения преподавателя
+            document.addEventListener('teacher-selected', (event) => {
+                this.updateStatus(event.detail.value);
+            });
+            
+            // Получаем выбранного преподавателя при загрузке
+            const select = document.getElementById('teacher_id');
+            if (select && select.value) {
+                this.updateStatus(select.value);
+            }
+        },
+        
+        updateStatus(teacherId) {
+            const select = document.getElementById('teacher_id');
+            if (!select || !teacherId) {
+                this.status = '';
+                return;
+            }
+            
+            const option = select.querySelector(`option[value="${teacherId}"]`);
+            if (!option) {
+                this.status = '';
+                return;
+            }
+            
+            this.status = option.dataset.status || '';
+            this.showStatus = true;
+        }
+    };
+}
+
 </script>
 
 </x-layouts.app-with-sidebar>
