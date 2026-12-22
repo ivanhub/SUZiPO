@@ -437,46 +437,135 @@
 <!-- Аудитория -->
 <div class="suzipo-col-2">
     <label for="audience_id" class="suzipo-label">Аудитория</label>
-<select name="audience_id" id="audience_id" class="suzipo-field">
-    <option value="">---</option>
-    @foreach($audiences as $audience)
-        @if(!$audience->is_blocked)
-        @php
-            $isBusy = false;
-            if ($request->start_date && $request->end_date) {
-                $isBusy = \App\Models\Booking::where('audience_id', $audience->id)
-                    ->where(function ($query) use ($request) {
-                        $query->whereBetween('start_date', [$request->start_date, $request->end_date])
-                              ->orWhereBetween('end_date', [$request->start_date, $request->end_date])
-                              ->orWhere(function ($query) use ($request) {
-                                  $query->where('start_date', '<=', $request->start_date)
-                                        ->where('end_date', '>=', $request->end_date);
-                              });
-                    })
-                    ->where('id', '!=', $request->booking_id ?? null)
-                    ->exists();
-            }
-            $employeesCount = \App\Models\RequestEmployee::where('request_id', $request->id)->count();
-            $reserveCount = $audience->seats ? (int)round((int)$audience->seats * 0.1) : 0;
-            $availableSeats = null;
-            if ($audience->seats && $audience->number !== 'ДОТ' && $audience->location !== 'Свободное местоположение') {
-                $availableSeats = (int)$audience->seats - $employeesCount - $reserveCount;
-            }
-        @endphp
-        <option value="{{ $audience->id }}"
-                data-seats="{{ $audience->seats }}"
-		data-employees="{{ $employeesCount }}"
-                {{ old('audience_id', $request->audience_id) == $audience->id ? 'selected' : '' }}
-                {{ $isBusy ? 'disabled style="color:#EF4444;"' : '' }}>
-            {{ $audience->number }} ({{ $audience->location }})
-            @if($availableSeats !== null)
-                — свободно: {{ $availableSeats }} / {{ (int)$audience->seats - $reserveCount }} мест (резерв: {{ $reserveCount }})
+    <select name="audience_id" id="audience_id" class="suzipo-field" 
+            x-data @change="document.dispatchEvent(new CustomEvent('audience-selected', { detail: { value: $event.target.value } }))">
+        <option value="">---</option>
+        @foreach($audiences as $audience)
+            @if(!$audience->is_blocked)
+            @php
+                $isBusy = false;
+                if ($request->start_date && $request->end_date) {
+                    $isBusy = \App\Models\Booking::where('audience_id', $audience->id)
+                        ->where(function ($query) use ($request) {
+                            $query->whereBetween('start_date', [$request->start_date, $request->end_date])
+                                  ->orWhereBetween('end_date', [$request->start_date, $request->end_date])
+                                  ->orWhere(function ($query) use ($request) {
+                                      $query->where('start_date', '<=', $request->start_date)
+                                            ->where('end_date', '>=', $request->end_date);
+                                  });
+                        })
+                        ->where('id', '!=', $request->booking_id ?? null)
+                        ->exists();
+                }
+                $employeesCount = \App\Models\RequestEmployee::where('request_id', $request->id)->count();
+                $reserveCount = $audience->seats ? (int)round((int)$audience->seats * 0.1) : 0;
+                $availableSeats = null;
+                if ($audience->seats && $audience->number !== 'ДОТ' && $audience->location !== 'Свободное местоположение') {
+                    $availableSeats = (int)$audience->seats - $employeesCount - $reserveCount;
+                }
+            @endphp
+            <option value="{{ $audience->id }}"
+                    data-seats="{{ $audience->seats }}"
+                    data-employees="{{ $employeesCount }}"
+                    data-note="{{ $audience->note }}"
+                    data-computers="{{ $audience->computers }}"
+                    data-po1="{{ $audience->po1 }}"
+                    data-pc_po1="{{ $audience->pc_po1 }}"
+                    data-po2="{{ $audience->po2 }}"
+                    data-pc_po2="{{ $audience->pc_po2 }}"
+                    data-access_to_is="{{ $audience->access_to_is }}"
+                    {{ old('audience_id', $request->audience_id) == $audience->id ? 'selected' : '' }}
+                    {{ $isBusy ? 'disabled style="color:#EF4444;"' : '' }}>
+                {{ $audience->number }} ({{ $audience->location }})
+                @if($availableSeats !== null)
+                    — свободно: {{ $availableSeats }} / {{ (int)$audience->seats - $reserveCount }} мест (резерв: {{ $reserveCount }})
+                @endif
+                @if($isBusy) — ЗАНЯТА @endif
+            </option>
             @endif
-            @if($isBusy) — ЗАНЯТА @endif
-        </option>
-        @endif
-    @endforeach
-</select>
+        @endforeach
+    </select>
+    
+    <!-- Блок с информацией об аудитории -->
+    <div x-data="audienceInfo()" x-init="init()">
+        <template x-if="hasInfo">
+            <div x-show="showInfo" x-cloak
+                 style="margin-top: 10px; padding: 14px; background-color: rgba(255, 209, 0, 0.08); border: 1px solid rgba(255, 209, 0, 0.3); border-radius: 12px; font-size: 12px; color: var(--text-primary);">
+                
+                <!-- Заголовок -->
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="font-weight: 600; font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Информация об аудитории</span>
+                    <button type="button" @click="showInfo = !showInfo" 
+                            style="background: none; border: none; cursor: pointer; color: var(--text-secondary); font-size: 14px; padding: 0 4px;">
+                        <span x-text="showInfo ? '−' : '+'"></span>
+                    </button>
+                </div>
+
+                <!-- Примечание -->
+                <template x-if="info.note">
+                    <div style="display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255, 209, 0, 0.15); align-items: flex-start;">
+                        <span style="font-weight: 600; color: #FFD100; white-space: nowrap;">📝 Примечание:</span>
+                        <span x-text="info.note" style="line-height: 1.4;"></span>
+                    </div>
+                </template>
+
+                <!-- Компьютеры -->
+                <template x-if="info.computers">
+                    <div style="display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255, 209, 0, 0.15); align-items: flex-start;">
+                        <span style="font-weight: 600; color: #FFD100; white-space: nowrap;">💻 Компьютеры:</span>
+                        <span x-text="info.computers" style="line-height: 1.4;"></span>
+                    </div>
+                </template>
+
+                <!-- ПО 1 -->
+                <template x-if="info.po1">
+                    <div style="display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255, 209, 0, 0.15); align-items: flex-start;">
+                        <span style="font-weight: 600; color: #FFD100; white-space: nowrap;">🖥️ ПО 1:</span>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span x-text="info.po1" style="line-height: 1.4;"></span>
+                            <template x-if="info.pc_po1">
+                                <span style="color: var(--text-secondary); font-size: 11px;">
+                                    Кол-во ПК: <strong x-text="info.pc_po1"></strong>
+                                </span>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- ПО 2 -->
+                <template x-if="info.po2">
+                    <div style="display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255, 209, 0, 0.15); align-items: flex-start;">
+                        <span style="font-weight: 600; color: #FFD100; white-space: nowrap;">🖥️ ПО 2:</span>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span x-text="info.po2" style="line-height: 1.4;"></span>
+                            <template x-if="info.pc_po2">
+                                <span style="color: var(--text-secondary); font-size: 11px;">
+                                    Кол-во ПК: <strong x-text="info.pc_po2"></strong>
+                                </span>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Доступ к ИС -->
+                <template x-if="info.accessToIs">
+                    <div style="display: flex; gap: 8px; padding: 6px 0; align-items: flex-start;">
+                        <span style="font-weight: 600; color: #FFD100; white-space: nowrap;">🔐 Доступ к ИС:</span>
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span x-text="info.accessToIs" style="line-height: 1.4;"></span>
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Обработка значений "нет", "нету" и т.д. -->
+                <template x-if="!hasRealInfo">
+                    <div style="padding: 4px 0; color: var(--text-secondary); font-style: italic;">
+                        Дополнительная информация не указана
+                    </div>
+                </template>
+            </div>
+        </template>
+    </div>
 </div>
 <!-- ФИО преподавателя -->
 <div class="suzipo-col-2">
@@ -1164,6 +1253,11 @@ function updateReserve() {
 
     const availableReserve = currentMaxReserve - currentAllocatedReserve;
     reserveInput.textContent = availableReserve;
+  
+   // Обновляем информацию об аудитории
+    document.dispatchEvent(new CustomEvent('audience-selected', { 
+        detail: { value: selectedAudienceId } 
+    }));
     
     updateAudienceOptions();
 }
@@ -1228,6 +1322,67 @@ updateReserve();
 document.getElementById('request-edit-form').addEventListener('submit', function() {
     console.log('reserve_allocated value:', document.getElementById('reserve_allocated').value);
 });
+
+function audienceInfo() {
+    return {
+        info: {},
+        hasInfo: false,
+        showInfo: true,
+        
+        init() {
+            // Слушаем событие изменения аудитории
+            document.addEventListener('audience-selected', (event) => {
+                this.updateInfo(event.detail.value);
+            });
+            
+            // Получаем выбранную аудиторию при загрузке
+            const select = document.getElementById('audience_id');
+            if (select && select.value) {
+                this.updateInfo(select.value);
+            }
+        },
+        
+        updateInfo(audienceId) {
+            const select = document.getElementById('audience_id');
+            if (!select || !audienceId) {
+                this.info = {};
+                this.hasInfo = false;
+                return;
+            }
+            
+            const option = select.querySelector(`option[value="${audienceId}"]`);
+            if (!option) {
+                this.info = {};
+                this.hasInfo = false;
+                return;
+            }
+            
+            // Собираем информацию об аудитории
+            this.info = {
+                note: option.dataset.note || '',
+                computers: option.dataset.computers || '',
+                po1: option.dataset.po1 || '',
+                pc_po1: option.dataset.pc_po1 || '',
+                po2: option.dataset.po2 || '',
+                pc_po2: option.dataset.pc_po2 || '',
+                accessToIs: option.dataset.access_to_is || ''
+            };
+            
+            // Проверяем, есть ли реальная информация
+            this.hasInfo = true;
+            this.showInfo = true;
+        },
+        
+        // Проверка на "пустые" значения
+        get hasRealInfo() {
+            const emptyValues = ['', 'нет', 'нету', 'нет.', '—', '-', 'н/д', 'не указано'];
+            
+            return Object.values(this.info).some(value => {
+                return value && !emptyValues.includes(value.toLowerCase());
+            });
+        }
+    };
+}
 </script>
 
 </x-layouts.app-with-sidebar>
