@@ -29,13 +29,21 @@
         headerToolbar: {
             left: 'prev,next today',
             center: 'title',
-            right: 'dayGridMonth,dayGridWeek,dayGridDay'
+//    right: 'dayGridYear,dayGridMonth,dayGridWeek,dayGridDay'
+right: 'multiMonthYear,dayGridMonth,dayGridWeek,dayGridDay'
         },
         buttonText: {
             today: 'Сегодня',
+            year: 'Год',
             month: 'Месяц',
             week: 'Неделя',
             day: 'День'
+        },
+        views: {
+   multiMonthYear: {
+        multiMonthMaxColumns: 3, // по 3 месяца в ряд (4 ряда = весь год)
+        multiMonthTitleFormat: { month: 'long' } // заголовки: "Январь", "Февраль"...
+    }
         },
         height: 'auto',
         expandRows: true,
@@ -46,15 +54,22 @@
             info.el.title = `${event.extendedProps.teacher} - ${event.extendedProps.audience}`;
             info.el.style.backgroundColor = event.backgroundColor || '#6b7280';
             info.el.style.borderColor = event.borderColor || '#4b5563';
-            info.el.style.color = '#ffffff';
+            info.el.style.color = event.textColor || '#ffffff';
             info.el.style.cursor = 'pointer';
             info.el.style.padding = '4px 8px';
             info.el.style.borderRadius = '4px';
             info.el.style.fontSize = '12px';
+
+            // Также задаём цвет текста внутренним элементам FullCalendar
+            const titleEl = info.el.querySelector('.fc-event-title, .fc-event-main');
+            if (titleEl) {
+                titleEl.style.color = event.textColor || '#ffffff';
+            }
         },
         
         eventClick: function(info) {
             if (info.event.url) {
+                info.jsEvent.preventDefault();
                 window.location.href = info.event.url;
             }
         },

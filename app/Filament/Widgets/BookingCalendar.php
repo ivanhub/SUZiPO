@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Models\Booking;
+use Carbon\Carbon;
 use Filament\Widgets\Widget;
 use Illuminate\Contracts\View\View;
 
@@ -24,50 +25,66 @@ class BookingCalendar extends Widget
         ]);
     }
 
-    public function getBookings()
+    public function getBookings(): array
     {
-        return Booking::with(['audience', 'teacher'])
+        return Booking::withRequests()
+            ->whereNotNull('start_date')
+            ->with(['audience', 'teacher', 'request.course'])
             ->get()
             ->map(function ($booking) {
-                $colors = [
-                    'active' => '#6b7280',
-                    'cancelled' => '#ef4444',
-                    'completed' => '#10b981',
-                ];
+                // Если заполнено request_id ИЛИ запись пришла напрямую из requests — это заявка
+                $targetRequestId = $booking->request_id ?: ($booking->source_type === 'request' ? $booking->id : null);
+                $isRequest = !empty($targetRequestId);
+
+                if ($booking->status === 'cancelled') {
+                    $color = '#ef4444';
+                    $textColor = '#ffffff';
+                } elseif ($booking->status === 'completed') {
+                    $color = '#10b981';
+                    $textColor = '#ffffff';
+                } else {
+                    $color = $isRequest ? '#d97706' : '#fbbf24';
+                    $textColor = $isRequest ? '#ffffff' : '#18181b';
+                }
+
+                $audienceNum = $booking->audience?->number ?? 'Без ауд.';
+                $teacherFio = $booking->teacher?->fio ?? 'Без преп.';
+                $courseName = $booking->request?->course?->course;
+
+                $title = $courseName
+                    ? "{$audienceNum} — {$teacherFio} ({$courseName})"
+                    : "{$audienceNum} — {$teacherFio}";
+
+                $start = Carbon::parse($booking->start_date);
+                $end = $booking->end_date ? Carbon::parse($booking->end_date)->addDay() : null;
 
                 return [
-                    'id' => $booking->id,
-                    'title' => $booking->audience->number . ' - ' . $booking->teacher->fio,
-                    'start' => $booking->start_date->format('Y-m-d'),
-                    'end' => $booking->end_date ? $booking->end_date->copy()->addDay()->format('Y-m-d') : null,
-                    'backgroundColor' => $colors[$booking->status] ?? '#6b7280',
-                    'borderColor' => $colors[$booking->status] ?? '#6b7280',
-                    'textColor' => '#ffffff',
-                    'audience' => $booking->audience->number,
-                    'teacher' => $booking->teacher->fio,
-                    'status' => $booking->status,
-                    'url' => '/admin/bookings/' . $booking->id . '/edit',
+                    'id'              => $booking->row_key,
+                    'title'           => $title,
+                    'start'           => $start->format('Y-m-d'),
+                    'end'             => $end?->format('Y-m-d'),
+                    'backgroundColor' => $color,
+                    'borderColor'     => $color,
+                    'textColor'       => $textColor,
+                    'audience'        => $audienceNum,
+                    'teacher'         => $teacherFio,
+                    'status'          => $booking->status,
+                    'url'             => $isRequest
+                        ? route('requests.edit', $targetRequestId)
+                        : '/admin/bookings/' . $booking->id . '/edit',
                 ];
             })
             ->values()
             ->toArray();
     }
 
-    /**
-     * Получение статистики по бронированиям
-     */
     public function getStats(): array
     {
-        $total = Booking::count();
-        $active = Booking::where('status', 'active')->count();
-        $cancelled = Booking::where('status', 'cancelled')->count();
-        $completed = Booking::where('status', 'completed')->count();
-
         return [
-            'total' => $total,
-            'active' => $active,
-            'cancelled' => $cancelled,
-            'completed' => $completed,
+            'total'     => Booking::withRequests()->count(),
+            'active'    => Booking::withRequests()->where('status', 'active')->count(),
+            'cancelled' => Booking::withRequests()->where('status', 'cancelled')->count(),
+            'completed' => Booking::withRequests()->where('status', 'completed')->count(),
         ];
     }
 }

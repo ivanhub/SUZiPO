@@ -21,6 +21,8 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use App\Filament\Widgets\BookingCalendar;
+use Filament\Support\Enums\Width;
+use Filament\Support\Assets\Css;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -31,6 +33,7 @@ class AdminPanelProvider extends PanelProvider
             Js::make('fullcalendar-core', asset('vendor/fullcalendar/core.global.min.js')),
             Js::make('fullcalendar-daygrid', asset('vendor/fullcalendar/daygrid.global.min.js')),
             Js::make('fullcalendar-interaction', asset('vendor/fullcalendar/interaction.global.min.js')),
+	    Js::make('fullcalendar-multimonth', asset('vendor/fullcalendar/multimonth.global.min.js')),
             Js::make('booking-calendar', asset('vendor/fullcalendar/booking-calendar.js')),
         ]);
 
@@ -39,6 +42,8 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
+	     ->brandName('СУЗиПО') 
+	    ->maxContentWidth(Width::Full)
             ->login()
 //	    ->profile()
             ->colors([
@@ -47,14 +52,15 @@ class AdminPanelProvider extends PanelProvider
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
-                Dashboard::class,
-		\App\Filament\Pages\Schedule::class,
-	        \App\Filament\Pages\EditProfile::class,
+    \App\Filament\Pages\Dashboard::class,
+//                Dashboard::class,
+//		\App\Filament\Pages\Schedule::class,
+//	        \App\Filament\Pages\EditProfile::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
                 AccountWidget::class,
-                FilamentInfoWidget::class,
+               // FilamentInfoWidget::class,
 		BookingCalendar::class,
             ])
             ->middleware([

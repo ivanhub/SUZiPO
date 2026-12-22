@@ -1,62 +1,97 @@
 <?php
-// app/Filament/Pages/Schedule.php
 
 namespace App\Filament\Pages;
 
 use App\Models\Booking;
+use Filament\Forms\Components\Select;
 use Filament\Pages\Page;
+use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Table;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Filament\Tables\Concerns\HasFilters;
 
 class Schedule extends Page implements HasTable
 {
     use InteractsWithTable;
 
-protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
+    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-days';
     protected static ?string $navigationLabel = 'Расписание';
     protected static ?string $title = 'Расписание';
     protected static ?string $slug = 'schedule';
     protected static ?int $navigationSort = 4;
+    protected string|\Filament\Support\Enums\Width|null $maxContentWidth = 'full';
 
     public function table(Table $table): Table
     {
         return $table
-            ->query(Booking::query()->with(['audience', 'teacher', 'request.course', 'request.curator']))
+            ->query(Booking::withRequests()->with(['audience', 'teacher', 'request.course', 'request.curator']))
             ->columns([
                 TextColumn::make('start_date')
-                    ->label('Дата начала')
-                    ->date('d.m.Y')
+                    ->label('Начало')
+                    ->date('d.m.y')
+                    ->size('xs')
+                    ->extraHeaderAttributes(['class' => 'px-2'])
+                    ->extraCellAttributes(['class' => 'px-2 whitespace-nowrap'])
                     ->sortable(),
+
                 TextColumn::make('end_date')
-                    ->label('Дата окончания')
-                    ->date('d.m.Y')
+                    ->label('Окончание')
+                    ->date('d.m.y')
+                    ->size('xs')
+                    ->extraHeaderAttributes(['class' => 'px-2'])
+                    ->extraCellAttributes(['class' => 'px-2 whitespace-nowrap'])
                     ->sortable(),
+
                 TextColumn::make('audience.number')
                     ->label('Кабинет')
+                    ->size('xs')
+                    ->extraHeaderAttributes(['class' => 'px-2'])
+                    ->extraCellAttributes(['class' => 'px-2'])
                     ->sortable()
                     ->searchable(),
+
                 TextColumn::make('request.course.course')
                     ->label('Курс')
+                    ->size('xs')
                     ->searchable()
-                    ->limit(40),
+                    ->limit(35)
+                    ->tooltip(fn (Booking $record): ?string => $record->request?->course?->course)
+                    ->wrap()
+                    ->extraHeaderAttributes(['class' => 'px-2'])
+                    ->extraCellAttributes(['class' => 'px-2 max-w-[200px]']),
+
                 TextColumn::make('teacher.fio')
                     ->label('Преподаватель')
+                    ->size('xs')
                     ->sortable()
-                    ->searchable(),
+                    ->searchable()
+                    ->wrap()
+                    ->extraHeaderAttributes(['class' => 'px-2'])
+                    ->extraCellAttributes(['class' => 'px-2 max-w-[150px]']),
+
                 TextColumn::make('request.curator.fio')
                     ->label('Куратор')
-                    ->searchable(),
+                    ->size('xs')
+                    ->searchable()
+                    ->wrap()
+                    ->extraHeaderAttributes(['class' => 'px-2'])
+                    ->extraCellAttributes(['class' => 'px-2 max-w-[150px]']),
+
                 TextColumn::make('request.curator.phone')
-                    ->label('Телефон куратора')
-                    ->searchable(),
+                    ->label('Тел. куратора')
+                    ->size('xs')
+                    ->searchable()
+                    ->extraHeaderAttributes(['class' => 'px-2'])
+                    ->extraCellAttributes(['class' => 'px-2 whitespace-nowrap']),
+
                 TextColumn::make('request.curator.office')
-                    ->label('Кабинет куратора'),
+                    ->label('Каб. куратора')
+                    ->size('xs')
+                    ->extraHeaderAttributes(['class' => 'px-2'])
+                    ->extraCellAttributes(['class' => 'px-2']),
             ])
             ->filters([
                 SelectFilter::make('audience_id')
@@ -64,15 +99,17 @@ protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-
                     ->relationship('audience', 'number')
                     ->searchable()
                     ->preload(),
+
                 SelectFilter::make('teacher_id')
                     ->label('Преподаватель')
                     ->relationship('teacher', 'fio')
                     ->searchable()
                     ->preload(),
+
                 Filter::make('period')
                     ->label('Период')
                     ->form([
-                        \Filament\Forms\Components\Select::make('period')
+                        Select::make('period')
                             ->label('Период')
                             ->options([
                                 'future' => 'Будущие',
@@ -97,7 +134,7 @@ protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-calendar-
             ->defaultSort('start_date', 'desc');
     }
 
-    public  function getView(): string
+    public function getView(): string
     {
         return 'filament.pages.schedule';
     }

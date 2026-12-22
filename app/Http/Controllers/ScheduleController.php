@@ -50,4 +50,9 @@ class ScheduleController extends Controller
         
         return view('schedule.index', compact('bookings', 'audiences', 'teachers', 'period'));
     }
+public static function getEloquentQuery(): Builder
+{
+    return Booking::withRequests();
+}
+
 }
