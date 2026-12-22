@@ -1,5 +1,6 @@
 <?php
-// app/Console/Commands/ImportAudiencesFromExcel.php
+
+declare(strict_types=1);
 
 namespace App\Console\Commands;
 
@@ -39,8 +40,8 @@ class ImportAudiencesFromExcel extends Command
         $totalRows = count($rows);
         $lastAudience = null;
 
-        // Пропускаем заголовок (первая строка)
-        for ($i = 1; $i < $totalRows; $i++) {
+        // Пропускаем первые 2 строки (заголовок + строка с названиями колонок)
+        for ($i = 2; $i < $totalRows; $i++) {
             $row = array_map('trim', $rows[$i]);
             
             $audienceNumber = $row[0] ?? '';
@@ -50,6 +51,11 @@ class ImportAudiencesFromExcel extends Command
             $pcCol5 = $row[4] ?? '';
             $po = $row[5] ?? '';
             $accessIs = $row[6] ?? '';
+
+            // Если номер аудитории содержит "№" или "Аудитория" — это заголовок, пропускаем
+            if (str_contains($audienceNumber, '№') || str_contains($audienceNumber, 'Аудитория')) {
+                continue;
+            }
 
             // Если номер аудитории пустой — это продолжение предыдущей (ПО 2)
             if (empty($audienceNumber) && $lastAudience) {
