@@ -1417,7 +1417,7 @@ function teacherStatus() {
             return {
                 backgroundColor: 'rgba(245, 158, 11, 0.1)',
                 border: '1px solid rgba(245, 158, 11, 0.3)',
-                color: '#F59E0B'
+                color: '#FFD100'
             };
         },
         

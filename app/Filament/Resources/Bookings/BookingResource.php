@@ -98,70 +98,82 @@ class BookingResource extends Resource
             ]);
     }
 
-    public static function table(Table $table): Table
-    {
-        return $table
-            ->columns([
-                TextColumn::make('start_date')
-                    ->label('Дата начала')
-                    ->date('d.m.Y')
-                    ->sortable(),
-                TextColumn::make('end_date')
-                    ->label('Дата окончания')
-                    ->date('d.m.Y')
-                    ->sortable(),
-                TextColumn::make('audience.number')
-                    ->label('Аудитория')
-                    ->sortable()
-                    ->searchable(),
-                TextColumn::make('teacher.fio')
-                    ->label('Преподаватель')
-                    ->sortable()
-                    ->searchable(),
-                BadgeColumn::make('status')
-                    ->label('Статус')
-                    ->colors([
-                        'success' => 'active',
-                        'danger' => 'cancelled',
-                        'warning' => 'completed',
-                    ])
-                    ->formatStateUsing(fn (string $state): string => match ($state) {
-                        'active' => 'Активно',
-                        'cancelled' => 'Отменено',
-                        'completed' => 'Завершено',
-                        default => $state,
-                    }),
-            ])
-            ->filters([
-                SelectFilter::make('audience_id')
-                    ->relationship('audience', 'number')
-                    ->label('Аудитория')
-                    ->searchable()
-                    ->preload(),
-                SelectFilter::make('teacher_id')
-                    ->relationship('teacher', 'fio')
-                    ->label('Преподаватель')
-                    ->searchable()
-                    ->preload(),
-                SelectFilter::make('status')
-                    ->label('Статус')
-                    ->options([
-                        'active' => 'Активно',
-                        'cancelled' => 'Отменено',
-                        'completed' => 'Завершено',
-                    ]),
-            ])
-            ->defaultSort('start_date', 'desc')
-            ->actions([
-                EditAction::make(),
-                DeleteAction::make(),
-            ])
-            ->bulkActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+public static function table(Table $table): Table
+{
+    return $table
+        ->columns([
+            TextColumn::make('start_date')
+                ->label('Дата начала')
+                ->date('d.m.Y')
+                ->sortable(),
+            TextColumn::make('end_date')
+                ->label('Дата окончания')
+                ->date('d.m.Y')
+                ->sortable(),
+            TextColumn::make('audience.number')
+                ->label('Аудитория')
+                ->sortable()
+                ->searchable(),
+            TextColumn::make('teacher.fio')
+                ->label('Преподаватель')
+                ->sortable()
+                ->searchable(),
+            TextColumn::make('request.course.course')   
+                ->label('Курс')
+                ->sortable()
+                ->searchable()
+                ->limit(40),
+            BadgeColumn::make('status')
+                ->label('Статус')
+                ->colors([
+                    'success' => 'active',
+                    'danger' => 'cancelled',
+                    'warning' => 'completed',
+                ])
+                ->formatStateUsing(fn (string $state): string => match ($state) {
+                    'active' => 'Активно',
+                    'cancelled' => 'Отменено',
+                    'completed' => 'Завершено',
+                    default => $state,
+                }),
+        ])
+        ->filters([
+            SelectFilter::make('audience_id')
+                ->relationship('audience', 'number')
+                ->label('Аудитория')
+                ->searchable()
+                ->preload(),
+            SelectFilter::make('teacher_id')
+                ->relationship('teacher', 'fio')
+                ->label('Преподаватель')
+                ->searchable()
+                ->preload(),
+            SelectFilter::make('status')
+                ->label('Статус')
+                ->options([
+                    'active' => 'Активно',
+                    'cancelled' => 'Отменено',
+                    'completed' => 'Завершено',
                 ]),
-            ]);
-    }
+            // Фильтр по курсу
+            SelectFilter::make('request_id')
+                ->label('Курс')
+                ->relationship('request.course', 'course')
+                ->searchable()
+                ->preload(),
+        ])
+        ->defaultSort('start_date', 'desc')
+	->modifyQueryUsing(fn (Builder $query) => $query->with(['request.course']))
+        ->actions([
+            EditAction::make(),
+            DeleteAction::make(),
+        ])
+        ->bulkActions([
+            BulkActionGroup::make([
+                DeleteBulkAction::make(),
+            ]),
+        ]);
+}
 
     public static function getRelations(): array
     {

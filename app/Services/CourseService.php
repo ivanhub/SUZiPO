@@ -13,7 +13,7 @@ use Illuminate\Support\Collection;
 final class CourseService
 {
     /** ID провайдеров Учебный центр ООО «РН-Юганскнефтегаз» */
-    private const ARRAY RN_YUGANSK_PROVIDER_IDS = [91, 92];
+    private const array RN_YUGANSK_PROVIDER_IDS = [91, 92];
 
     /**
      * Получить курсы в зависимости от провайдера
@@ -49,10 +49,10 @@ final class CourseService
                     'name' => $course->program_name,
                     'matrix_num' => 3,
                     'hours' => $course->hours,
-                    'theory_hours' => $course->theory_hours,
-                    'self_study_hours' => $course->self_study_hours,
-                    'practice_hours' => $course->practice_hours,
-                    'rank' => null,
+                    'theory_hours' => ($course->fulltime_theory_hours ?? 0) + ($course->distance_theory_hours ?? 0),
+                    'self_study_hours' => null,
+                    'practice_hours' => ($course->fulltime_practice_hours ?? 0) + ($course->distance_practice_hours ?? 0),
+                    'rank' => $course->rank,
                 ])
         );
 
@@ -64,11 +64,11 @@ final class CourseService
                 ->map(fn($course) => [
                     'name' => $course->program_name,
                     'matrix_num' => 1,
-                    'hours' => $course->total_hours,
-                    'theory_hours' => $course->theoretical_hours,
-                    'self_study_hours' => $course->self_study_hours,
-                    'practice_hours' => $course->practice_hours,
-                    'rank' => null,
+                    'hours' => $course->hours,
+                    'theory_hours' => ($course->fulltime_theory_hours ?? 0) + ($course->distance_theory_hours ?? 0),
+                    'self_study_hours' => null,
+                    'practice_hours' => ($course->fulltime_practice_hours ?? 0) + ($course->distance_practice_hours ?? 0),
+                    'rank' => $course->rank,
                 ])
         );
 
@@ -80,26 +80,26 @@ final class CourseService
                 ->map(fn($course) => [
                     'name' => $course->program_name,
                     'matrix_num' => 4,
-                    'hours' => $course->total_hours,
-                    'theory_hours' => $course->fulltime_theoretical_hours + $course->distance_theoretical_hours,
+                    'hours' => $course->hours,
+                    'theory_hours' => ($course->fulltime_theory_hours ?? 0) + ($course->distance_theory_hours ?? 0),
                     'self_study_hours' => null,
-                    'practice_hours' => $course->practice_hours,
-                    'rank' => null,
+                    'practice_hours' => ($course->fulltime_practice_hours ?? 0) + ($course->distance_practice_hours ?? 0),
+                    'rank' => $course->rank,
                 ])
         );
 
         // matrix_po (matrix_num = 2)
         $courses = $courses->merge(
             MatrixPo::query()
-                ->whereNotNull('profession_name')
+                ->whereNotNull('program_name')
                 ->get()
                 ->map(fn($course) => [
-                    'name' => $course->profession_name,
+                    'name' => $course->program_name,
                     'matrix_num' => 2,
                     'hours' => $course->hours,
-                    'theory_hours' => $course->theory_hours,
-                    'self_study_hours' => $course->self_study_hours,
-                    'practice_hours' => $course->practice_hours,
+                    'theory_hours' => ($course->fulltime_theory_hours ?? 0) + ($course->distance_theory_hours ?? 0),
+                    'self_study_hours' => null,
+                    'practice_hours' => ($course->fulltime_practice_hours ?? 0) + ($course->distance_practice_hours ?? 0),
                     'rank' => $course->rank,
                 ])
         );
