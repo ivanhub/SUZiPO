@@ -232,15 +232,30 @@ private function getEnglishStatus(string $russianStatus): string
 	    'reserve_allocated' => 'nullable|integer|min:0',
         ]);
 
-        // Создание нового курса
-        if (!empty($validated['new_course_name'])) {
-            $newCourse = RequestsCourse::firstOrCreate(
-                ['course' => $validated['new_course_name']],
-                ['course' => $validated['new_course_name']]
-            );
-            $validated['course_id'] = $newCourse->id;
+// Создание нового курса (в справочник courses_urp пишем только если провайдер не 91 и не 92)
+if (!empty($validated['new_course_name'])) {
+    $courseName = trim($validated['new_course_name']);
+    $providerId = (int) ($validated['provider_id'] ?? 0);
+
+    if (!in_array($providerId, [91, 92], true)) {
+        $existsInUrp = DB::table('courses_urp')->where('name', $courseName)->exists();
+        if (!$existsInUrp) {
+            DB::table('courses_urp')->insert([
+                'name'       => $courseName,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
         }
-        unset($validated['new_course_name']);
+    }
+
+    $newCourse = RequestsCourse::firstOrCreate(
+        ['course' => $courseName],
+        ['course' => $courseName]
+    );
+    $validated['course_id'] = $newCourse->id;
+}
+unset($validated['new_course_name']);
+
 
         // Создание нового города
         if (!empty($validated['new_city_name'])) {
@@ -447,14 +462,32 @@ if ($request->audience_id) {
 	    'reserve_allocated' => 'nullable|integer|min:0',
         ]);
 
-        if (!empty($validated['new_course_name'])) {
-            $newCourse = RequestsCourse::firstOrCreate(
-                ['course' => $validated['new_course_name']],
-                ['course' => $validated['new_course_name']]
-            );
-            $validated['course_id'] = $newCourse->id;
+// Находим заявку заранее
+$requestModel = RequestModel::findOrFail($id);
+
+if (!empty($validated['new_course_name'])) {
+    $courseName = trim($validated['new_course_name']);
+    $providerId = (int) ($validated['provider_id'] ?? $requestModel->provider_id ?? 0);
+
+    if (!in_array($providerId, [91, 92], true)) {
+        $existsInUrp = DB::table('courses_urp')->where('name', $courseName)->exists();
+        if (!$existsInUrp) {
+            DB::table('courses_urp')->insert([
+                'name'       => $courseName,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
         }
-        unset($validated['new_course_name']);
+    }
+
+    $newCourse = RequestsCourse::firstOrCreate(
+        ['course' => $courseName],
+        ['course' => $courseName]
+    );
+    $validated['course_id'] = $newCourse->id;
+}
+unset($validated['new_course_name']);
+
 
         if (!empty($validated['new_profession_name'])) {
             $new = RequestsProfession::firstOrCreate(
@@ -466,7 +499,7 @@ if ($request->audience_id) {
         unset($validated['new_profession_name']);
 
         // Находим заявку по ID (НЕ из маршрута, а из параметра)
-        $requestModel = RequestModel::findOrFail($id);
+        //$requestModel = RequestModel::findOrFail($id);
 
 
         // Проверка доступа
