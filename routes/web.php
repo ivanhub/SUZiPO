@@ -217,6 +217,20 @@ Route::get('/protocols/{id}/json', [ProtocolController::class, 'getJson'])->name
 Route::get('/protocols/{id}/report/create', [ProtocolController::class, 'createReport'])->name('protocols.report.create');
 //Route::post('/protocols/export-excel', [ProtocolController::class, 'exportExcel'])->name('protocols.export-excel');
 Route::post('/protocols/report/store', [ProtocolController::class, 'storeReport'])->name('protocols.report.store');
+Route::post('/protocols/{id}/create-child-eisot', [ProtocolController::class, 'createChildEisotProtocol'])
+    ->name('protocols.create-child-eisot');
+
+Route::get('/protocols/{id}/export-mintrud', [ProtocolController::class, 'exportMintrudTemplate'])
+    ->name('protocols.export-mintrud');
+
+Route::post('/protocols/import-mintrud', [ProtocolController::class, 'importMintrudRegistry'])
+    ->name('protocols.import-mintrud');
+
+Route::post('/protocols/{id}/import-test-results', [App\Http\Controllers\ProtocolController::class, 'importTestResults'])
+    ->name('protocols.import-test-results');
+
+
+
 
 // Поиск по номеру договора (Orders)
 Route::get('/api/orders/search', [ProtocolController::class, 'searchOrders'])->name('api.orders.search');

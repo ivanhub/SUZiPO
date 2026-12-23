@@ -29,7 +29,7 @@ use Carbon\CarbonPeriod;
 class RequestController extends Controller
 {
 
-        public function index(\Illuminate\Http\Request $httpRequest): View
+    public function index(\Illuminate\Http\Request $httpRequest): View
     {
         // Маппинг английских статусов (из URL или фильтра) на значения в БД
         $statusMap = [
@@ -140,10 +140,11 @@ private function getEnglishStatus(string $russianStatus): string
         ];
 
         $nextPrefixNumbers = [
-            'ЮНГ' => \App\Models\Request::where('req_id', 'LIKE', '%-ЮНГ')->count() + 1,
-            'ЮЛ'  => \App\Models\Request::where('req_id', 'LIKE', '%-ЮЛ')->count() + 1,
-            'ФЛ'  => \App\Models\Request::where('req_id', 'LIKE', '%-ФЛ')->count() + 1,
+            'ЮНГ' => (int) explode('-', $this->getNextPrefixReqId('ЮНГ'))[0],
+            'ЮЛ'  => (int) explode('-', $this->getNextPrefixReqId('ЮЛ'))[0],
+            'ФЛ'  => (int) explode('-', $this->getNextPrefixReqId('ФЛ'))[0],
         ];
+
 
         $providers = RequestsProvider::orderBy('name')->get();
         $courses = RequestsCourse::orderBy('course')->get();
@@ -192,6 +193,25 @@ private function getEnglishStatus(string $russianStatus): string
 
         return $maxNumber ? (int)$maxNumber + 1 : 1;
     }
+
+    private function getNextPrefixReqId(string $prefix): string
+    {
+        $maxPrefixNumber = (int) DB::table('requests')
+            ->where('req_id', 'LIKE', "%-{$prefix}")
+            ->selectRaw("MAX(CAST(NULLIF(split_part(req_id, '-', 1), '') AS INTEGER)) as max_num")
+            ->value('max_num');
+
+        $nextPrefixNumber = $maxPrefixNumber + 1;
+        $reqId = "{$nextPrefixNumber}-{$prefix}";
+
+        while (DB::table('requests')->where('req_id', $reqId)->exists()) {
+            $nextPrefixNumber++;
+            $reqId = "{$nextPrefixNumber}-{$prefix}";
+        }
+
+        return $reqId;
+    }
+
 
     public function store(HttpRequest $request): RedirectResponse
     {
@@ -292,10 +312,10 @@ private function getEnglishStatus(string $russianStatus): string
         $nextGlobalNumber = $this->getNextNumberForPrefix($prefix);
 
         $validated['req_number'] = $nextGlobalNumber;
-        $prefixCount = RequestModel::where('req_id', 'LIKE', "%-{$prefix}")
-            ->count();
-        $nextPrefixNumber = $prefixCount + 1;
-        $validated['req_id'] = "{$nextPrefixNumber}-{$prefix}";
+        // $prefixCount = RequestModel::where('req_id', 'LIKE', "%-{$prefix}")
+        //     ->count();
+        // $nextPrefixNumber = $prefixCount + 1;
+        $validated['req_id'] = $this->getNextPrefixReqId($prefix);
 
         unset($validated['req_prefix']);
         $trainingRequest = RequestModel::create($validated);
@@ -687,13 +707,15 @@ private function getEnglishStatus(string $russianStatus): string
                     ['prot_num' => $request->req_id], 
                     [
                         'prot_status'    => 1, // Статус "В работе"
-                        'prot_date'      => now(),
+                        'prot_date'      => $request->end_date ?? now(),
                         'id_user_create' => auth()->id() ?? 1,
                         'date_edit'      => now(),
                         'id_user_edit'   => auth()->id() ?? 1,
                         'date_start'     => $request->start_date ?? now(),
                         'date_end'       => $request->end_date ?? now()->addDays(5),
                         'row_version'    => 1,
+                        'is_eisot'       => (bool) $request->is_eisot,
+                        'is_main'        => (bool) $request->is_eisot,
                     ]
                 );
             }

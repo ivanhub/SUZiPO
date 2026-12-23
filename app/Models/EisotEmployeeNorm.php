@@ -56,31 +56,125 @@ class EisotEmployeeNorm extends Model
     }
     
     // Проверяет, требуется ли сотруднику ЕИСОТ по указанной программе обучения
-    public static function checkEmployeeRequiresEisot(?string $tabNumber, ?string $fio, ?string $courseName): bool
+    // public static function checkEmployeeRequiresEisot(?string $tabNumber, ?string $fio, ?string $courseName): bool
+    // {
+    //     if (!$tabNumber && !$fio) {
+    //         return false;
+    //     }
+
+    //     $query = static::where('requires_eisot', true);
+
+    //     if ($tabNumber) {
+    //         $cleanTab = ltrim(trim($tabNumber), '0');
+    //         $query->where(function ($q) use ($tabNumber, $cleanTab) {
+    //             $q->where('tab_number', trim($tabNumber))
+    //               ->orWhere('tab_number', $cleanTab);
+    //         });
+    //     } elseif ($fio) {
+    //         $query->whereRaw('LOWER(TRIM(fio)) = ?', [mb_strtolower(trim($fio), 'UTF-8')]);
+    //     }
+
+    //     $norms = $query->get(['competence_name', 'source_sheet']);
+    //     if ($norms->isEmpty()) {
+    //         return false;
+    //     }
+
+    //     if (!$courseName) {
+    //         return true;
+    //     }
+
+    //     $courseNorm = self::normalizeProgramString($courseName);
+
+    //     foreach ($norms as $norm) {
+    //         $compNorm = self::normalizeProgramString($norm->competence_name);
+    //         $sheetNorm = self::normalizeProgramString((string) $norm->source_sheet);
+
+    //         if ($compNorm !== '' && (str_contains($courseNorm, $compNorm) || str_contains($compNorm, $courseNorm))) {
+    //             return true;
+    //         }
+    //         if ($sheetNorm !== '' && (str_contains($courseNorm, $sheetNorm) || str_contains($sheetNorm, $courseNorm))) {
+    //             return true;
+    //         }
+
+    //         // Сопоставление программ ОТ по ключевым маркерам (А), (Б), (В), высота, первая помощь
+    //         if (self::matchesOtProgramMarkers($courseNorm, $compNorm) || self::matchesOtProgramMarkers($courseNorm, $sheetNorm)) {
+    //             return true;
+    //         }
+    //     }
+
+    //     return false;
+    // }
+
+    /**
+     * Проверяет, требуется ли сотруднику ЕИСОТ.
+     * ВРЕМЕННО: проверяем только наличие отметки ЕИСОТ у сотрудника в таблице нормирования без привязки к программе.
+     */
+    public static function checkEmployeeRequiresEisot(?string $tabNumber, ?string $fio, ?string $courseName = null): bool
     {
-        if (!$courseName || (!$tabNumber && !$fio)) {
+        if (!$tabNumber && !$fio) {
             return false;
         }
-
-        $courseNorm = mb_strtolower(trim($courseName), 'UTF-8');
 
         $query = static::where('requires_eisot', true);
 
         if ($tabNumber) {
-            $query->where('tab_number', trim($tabNumber));
+            $cleanTab = ltrim(trim($tabNumber), '0');
+            $query->where(function ($q) use ($tabNumber, $cleanTab) {
+                $q->where('tab_number', trim($tabNumber))
+                  ->orWhere('tab_number', $cleanTab);
+            });
         } elseif ($fio) {
             $query->whereRaw('LOWER(TRIM(fio)) = ?', [mb_strtolower(trim($fio), 'UTF-8')]);
         }
 
-        $norms = $query->get(['competence_name']);
+        return $query->exists();
+    }
 
-        foreach ($norms as $norm) {
-            $comp = mb_strtolower(trim($norm->competence_name), 'UTF-8');
-            if ($comp !== '' && (str_contains($courseNorm, $comp) || str_contains($comp, $courseNorm))) {
+
+    /**
+     * Поиск данных сотрудника в нормировании ЕИСОТ, если его нет в SAP
+     */
+    public static function findEmployeeInfoByTab(string $tabNumber): ?self
+    {
+        $cleanTab = ltrim(trim($tabNumber), '0');
+        return static::where('tab_number', trim($tabNumber))
+            ->orWhere('tab_number', $cleanTab)
+            ->orderByDesc('requires_eisot')
+            ->first();
+    }
+
+    private static function normalizeProgramString(string $str): string
+    {
+        $s = mb_strtolower(trim($str), 'UTF-8');
+        $s = str_replace(['ё', '«', '»', '"', "'"], ['е', '', '', '', ''], $s);
+        return preg_replace('/\s+/u', ' ', $s);
+    }
+
+    private static function matchesOtProgramMarkers(string $course, string $competence): bool
+    {
+        if ($course === '' || $competence === '') {
+            return false;
+        }
+
+        // Проверяем ключевые маркеры программ ОТ
+        $markers = ['первая помощь', 'высоте', 'сиз', 'ограниченных и замкнутых', 'электробезопасность'];
+        foreach ($markers as $m) {
+            if (str_contains($course, $m) && str_contains($competence, $m)) {
                 return true;
+            }
+        }
+
+        // Проверяем буквенные индексы программ ОТ: (а), (б), (в)
+        $hasOtContext = str_contains($course, 'охране труда') || str_contains($course, 'от ') || str_starts_with($course, 'от');
+        if ($hasOtContext && (str_contains($competence, 'от ') || str_contains($competence, 'программа'))) {
+            foreach (['(а)', '(б)', '(в)', 'программа а', 'программа б', 'программа в'] as $code) {
+                if (str_contains($course, $code) && str_contains($competence, $code)) {
+                    return true;
+                }
             }
         }
 
         return false;
     }
+
 }

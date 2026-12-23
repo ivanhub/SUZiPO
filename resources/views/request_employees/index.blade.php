@@ -1,4 +1,4 @@
-<x-layouts.app-with-sidebar>
+﻿<x-layouts.app-with-sidebar>
     <div style="padding: 8px 0 32px 0;" x-data="{ addTab: 'single' }">
         <div class="suzipo-breadcrumbs">
             <a href="{{ route('requests.show', $trainingRequest->id) }}" class="suzipo-back-btn" title="Назад к заявке">
@@ -36,6 +36,11 @@
             <p style="font-size: 13px; color: var(--text-secondary); margin: 0;">
                 Программа обучения: <strong style="color: var(--text-primary);">{{ $trainingRequest->course->course ?? 'Не указана' }}</strong>
             </p>
+            @if($trainingRequest->is_eisot)
+                <span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background-color: rgba(245, 158, 11, 0.18); color: #D97706; border: 1px solid #F59E0B;">
+                    ЕИСОТ
+                </span>
+            @endif
         </div>
 
         @urp
@@ -114,6 +119,17 @@
         @endurp
 
         @ooo
+        @if(session('eisot_split_notice'))
+            @php $notice = session('eisot_split_notice'); @endphp
+            <div style="margin-bottom: 16px; padding: 14px 18px; border-radius: 12px; background-color: rgba(245, 158, 11, 0.14); border: 1px solid #F59E0B; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+                <span style="font-size: 13px; font-weight: 600; color: var(--text-primary);">
+                    {{ $notice['message'] }}
+                </span>
+                <a href="{{ route('request-employees.index', $notice['target_id']) }}" class="btn-suzipo-save" style="padding: 7px 14px; font-size: 12px; text-decoration: none;">
+                    Перейти в заявку № {{ $notice['target_num'] }} →
+                </a>
+            </div>
+        @endif
         <!-- Форма ручного добавления сотрудника для ООО (в стиле Figma) -->
         <div class="suzipo-card" style="padding: 18px 20px; margin-bottom: 24px; border: 1px solid var(--border-color);">
             <div style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 14px;">

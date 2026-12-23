@@ -29,10 +29,45 @@
         <div style="margin-bottom: 24px; display: flex; align-items: center; gap: 12px;">
             <div>
                 <a href="{{ route('protocols.index') }}" style="text-decoration: none; color: #4f46e5; font-size: 13px; font-weight: 500;">&larr; Вернуться в реестр</a>
+                @if(!empty($protocol->parent_protocol_id))
+                    <a href="{{ route('protocols.report.create', $protocol->parent_protocol_id) }}"
+                    style="text-decoration: none; color: #d97706; font-size: 13px; font-weight: 600; margin-left: 16px;">
+                        &larr; К Основному протоколу ЕИСОТ
+                    </a>
+                @endif
                 <h1 style="font-size: 22px; font-weight: 700; color: #111827; margin: 4px 0 0 0;">Создание отчета по протоколу № {{ $protocol->prot_num }}</h1>
                 <p style="font-size: 13px; color: #6b7280; margin: 2px 0 0 0;">Вид обучения: <span class="font-semibold text-gray-800">{{ $learningTypeName }}</span></p>
             </div>
         </div>
+
+        @if(session('success'))
+            <div style="padding: 12px 16px; background-color: rgba(16, 185, 129, 0.12); border: 1px solid #10B981; color: #065F46; border-radius: 10px; font-size: 13px; margin-bottom: 16px; font-weight: 600;">
+                ✅ {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div style="padding: 12px 16px; background-color: rgba(239, 68, 68, 0.12); border: 1px solid #EF4444; color: #991B1B; border-radius: 10px; font-size: 13px; margin-bottom: 16px; font-weight: 600;">
+                ⚠️ {{ session('error') }}
+            </div>
+        @endif
+
+        @if(session('mintrud_log'))
+            <div style="padding: 12px 16px; background-color: #111827; color: #E5E7EB; border-radius: 10px; font-size: 12px; font-family: monospace; margin-bottom: 20px; max-height: 220px; overflow-y: auto;">
+                <div style="color: #FBBF24; font-weight: 700; margin-bottom: 6px;">📋 Детальный лог загрузки реестра Минтруда:</div>
+                @foreach(session('mintrud_log') as $logLine)
+                    <div style="padding: 2px 0; border-bottom: 1px solid #1F2937;">{{ $logLine }}</div>
+                @endforeach
+            </div>
+            <script>
+                console.group('📤 Лог импорта реестра Минтруда');
+                @foreach(session('mintrud_log') as $logLine)
+                    console.log(@json($logLine));
+                @endforeach
+                console.groupEnd();
+            </script>
+        @endif
+
         <input type="hidden" name="protocol_id" value="{{ $protocol->prot_id ?? $protocol->id ?? '' }}">
 
         <div style="display: flex; align-items: center; gap: 24px; margin-bottom: 24px; font-size: 14px; border-bottom: 1px solid #e5e7eb; padding-bottom: 0; overflow-x: auto; white-space: nowrap;">
@@ -59,6 +94,13 @@
                 onmouseout="this.style.borderBottom='2px solid transparent'; this.style.color='#16a34a';">
                 📊 <span style="border-left: 1px solid #e5e7eb; padding-left: 8px; margin-left: 2px;">Сформировать Excel</span>
             </a>
+            @if(!$protocol->is_main)
+                <label style="display: inline-flex; align-items: center; gap: 6px; padding: 0 16px 12px 16px; margin-bottom: -1px; font-size: 13px; font-weight: 600; color: #2563eb; cursor: pointer; border-bottom: 2px solid transparent;">
+                    <span>📥 Результат с ДОТ, Олимпокс, УчиПро, Диполь</span>
+                    <input type="file" form="importTestResultsForm" name="test_results_file" accept=".xlsx,.xls,.csv,.txt,.docx" style="display: none;" onchange="document.getElementById('importTestResultsForm').submit()">
+                </label>
+            @endif
+
         </div>
 
         <!-- ОТЧЕТ -->
@@ -70,7 +112,8 @@
                     <div><b>Вид обучения:</b> <span class="text-gray-900 font-semibold">{{ $protocol->demand?->learningType?->name ?? '—' }}</span></div>
                     <div><b>Форма обучения:</b> <span class="text-gray-900 font-semibold">{{ $protocol->demand?->education_form ?? 'дистанционное' }}</span></div>
                     <div><b>Программа:</b> <span class="text-gray-900 font-semibold">{{ $protocol->demand?->course?->course ?? '—' }}</span></div>
-                    <div><b>Период обучения (план):</b> <span class="text-gray-900 font-semibold">с {{ $protocol->date_start ? \Carbon\Carbon::parse($protocol->date_start)->format('d.m.Y') : '—' }} по {{ $protocol->date_end ? \Carbon\Carbon::parse($protocol->date_end)->format('d.m.Y') : '—' }}</span></div>
+                    @php $planDemand = $protocol->effective_demand; @endphp
+                    <div><b>Период обучения (план):</b> <span class="text-gray-900 font-semibold">с {{ ($planDemand?->start_date ?? $protocol->date_start) ? \Carbon\Carbon::parse($planDemand?->start_date ?? $protocol->date_start)->format('d.m.Y') : '—' }} по {{ ($planDemand?->end_date ?? $protocol->date_end) ? \Carbon\Carbon::parse($planDemand?->end_date ?? $protocol->date_end)->format('d.m.Y') : '—' }}</span></div>
                 </div>
 
                 <div style="display: flex; flex-direction: column; gap: 14px; font-size: 12px;">
@@ -147,7 +190,9 @@
                             <div style="display: flex; gap: 6px; align-items: center;">
                                 <input type="text" name="prot_num" value="{{ $protocol->prot_num }}" readonly style="width: 100%; max-width: 180px; padding: 5px 10px; border: 1px solid #d1d5db; border-radius: 6px; background-color: #f9fafb; font-bold; height: 34px; cursor: not-allowed;">
                                 <span style="padding: 5px 10px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; font-weight: 600; font-size: 11px; height: 34px; display: flex; align-items: center;">от</span>
-                                <input type="date" name="prot_date" value="{{ $protocol->date_end }}" style="width: 160px; padding: 5px 10px; border: 1px solid #d1d5db; border-radius: 6px; height: 34px;">
+                                <input type="date" name="prot_date"
+                                        value="{{ ($protocol->prot_date ?? $protocol->date_end) ? \Carbon\Carbon::parse($protocol->prot_date ?? $protocol->date_end)->format('Y-m-d') : '' }}"
+                                        style="width: 160px; padding: 5px 10px; border: 1px solid #d1d5db; border-radius: 6px; height: 34px;">
                                 <label style="display: inline-flex; align-items: center; gap: 4px; margin-left: 12px; font-weight: 600;"><input type="checkbox" name="is_ctkk" value="1"> ЦТКК</label>
                             </div>
                             <div style="display: flex; gap: 16px; font-size: 11px; color: #4b5563; flex-wrap: wrap; margin-top: 2px;">
@@ -177,19 +222,19 @@
                     </div>
                     <!-- Блок Часов по программе -->
                     @php
-                        $valProgramHours  = (!empty($protocol->program_hours) && $protocol->program_hours > 0) ? $protocol->program_hours : ($matrixHours['program_hours'] ?? 0);
-                        $valTheoryHours   = (!empty($protocol->theory_hours) && $protocol->theory_hours > 0) ? $protocol->theory_hours : ($matrixHours['theory_hours'] ?? 0);
-                        $valProdHours     = (!empty($protocol->prod_hours) && $protocol->prod_hours > 0) ? $protocol->prod_hours : ($matrixHours['prod_hours'] ?? 0);
-                        $valPracticeHours = (!empty($protocol->practice_hours) && $protocol->practice_hours > 0) ? $protocol->practice_hours : ($matrixHours['practice_hours'] ?? 0);
-                        $valSelfHours     = (!empty($protocol->self_hours) && $protocol->self_hours > 0) ? $protocol->self_hours : ($matrixHours['self_hours'] ?? 0);
+                    $valProgramHours = (!empty($protocol->program_hours) && $protocol->program_hours > 0) ? $protocol->program_hours : ($matrixHours['program_hours'] ?? 0);
+                    $valTheoryHours = (!empty($protocol->theory_hours) && $protocol->theory_hours > 0) ? $protocol->theory_hours : ($matrixHours['theory_hours'] ?? 0);
+                    $valProdHours = (!empty($protocol->prod_hours) && $protocol->prod_hours > 0) ? $protocol->prod_hours : ($matrixHours['prod_hours'] ?? 0);
+                    $valPracticeHours = (!empty($protocol->practice_hours) && $protocol->practice_hours > 0) ? $protocol->practice_hours : ($matrixHours['practice_hours'] ?? 0);
+                    $valSelfHours = (!empty($protocol->self_hours) && $protocol->self_hours > 0) ? $protocol->self_hours : ($matrixHours['self_hours'] ?? 0);
                     @endphp
                     <div style="display: grid; grid-template-columns: 240px 1fr; gap: 12px; border-top: 1px solid #e5e7eb; padding-top: 12px; margin-top: 4px;">
                         <div>
                             <label style="font-weight: 600; color: #111827; margin-top: 6px; display: block;">Распределение учебных часов:</label>
                             @if(!empty($matrixHours['matched_source']))
-                                <div style="font-size: 11px; color: #16a34a; margin-top: 4px;">
-                                    ✓ Подтянуто из: {{ $matrixHours['matched_source'] }}
-                                </div>
+                            <div style="font-size: 11px; color: #16a34a; margin-top: 4px;">
+                                ✓ Подтянуто из: {{ $matrixHours['matched_source'] }}
+                            </div>
                             @endif
                         </div>
                         <div style="display: flex; flex-direction: column; gap: 8px; max-width: 320px;">
@@ -225,40 +270,40 @@
 
                     <!-- Блок Результаты обучения и пол -->
                     @php
-                        $employeesList = collect($protocol->demand?->employees ?? []);
-                        $totalEmployeesCount = $employeesList->count();
-                        $hasSavedResults = isset($savedResults) && $savedResults->isNotEmpty();
+                    $employeesList = collect($protocol->demand?->employees ?? []);
+                    $totalEmployeesCount = $employeesList->count();
+                    $hasSavedResults = isset($savedResults) && $savedResults->isNotEmpty();
 
-                        if ($hasSavedResults) {
-                            $appearedCount = $savedResults->filter(function ($row) {
-                                $mark = mb_strtolower(trim((string)($row->markitog ?? '')));
-                                return $mark !== '' && !str_contains($mark, 'неяв');
-                            })->count();
+                    if ($hasSavedResults) {
+                    $appearedCount = $savedResults->filter(function ($row) {
+                    $mark = mb_strtolower(trim((string)($row->markitog ?? '')));
+                    return $mark !== '' && !str_contains($mark, 'неяв');
+                    })->count();
 
-                            $passedCount = $savedResults->filter(function ($row) {
-                                $mark = mb_strtolower(trim((string)($row->markitog ?? '')));
-                                if ($mark === '' || str_contains($mark, 'неяв') || str_contains($mark, 'незач') || str_contains($mark, 'не зач') || str_contains($mark, 'неуд')) {
-                                    return false;
-                                }
-                                return in_array($mark, ['зачет', 'зачтено', 'удовл', 'удовлетворительно', 'хорошо', 'отлично', '3', '4', '5'])
-                                    || ((int)($row->flagpassed ?? 0) === 1);
-                            })->count();
+                    $passedCount = $savedResults->filter(function ($row) {
+                    $mark = mb_strtolower(trim((string)($row->markitog ?? '')));
+                    if ($mark === '' || str_contains($mark, 'неяв') || str_contains($mark, 'незач') || str_contains($mark, 'не зач') || str_contains($mark, 'неуд')) {
+                    return false;
+                    }
+                    return in_array($mark, ['зачет', 'зачтено', 'удовл', 'удовлетворительно', 'хорошо', 'отлично', '3', '4', '5'])
+                    || ((int)($row->flagpassed ?? 0) === 1);
+                    })->count();
 
-                            $noShowCount = $savedResults->filter(function ($row) {
-                                $mark = mb_strtolower(trim((string)($row->markitog ?? '')));
-                                return str_contains($mark, 'неяв');
-                            })->count();
+                    $noShowCount = $savedResults->filter(function ($row) {
+                    $mark = mb_strtolower(trim((string)($row->markitog ?? '')));
+                    return str_contains($mark, 'неяв');
+                    })->count();
 
-                            $noPassedCount = max(0, $appearedCount - $passedCount);
-                        } else {
-                            $appearedCount = (int)($report->show ?? $report->Show ?? $totalEmployeesCount);
-                            $passedCount   = (int)($report->passed ?? $totalEmployeesCount);
-                            $noShowCount   = (int)($report->noshow ?? 0);
-                            $noPassedCount = (int)($report->nopassed ?? 0);
-                        }
+                    $noPassedCount = max(0, $appearedCount - $passedCount);
+                    } else {
+                    $appearedCount = (int)($report->show ?? $report->Show ?? $totalEmployeesCount);
+                    $passedCount = (int)($report->passed ?? $totalEmployeesCount);
+                    $noShowCount = (int)($report->noshow ?? 0);
+                    $noPassedCount = (int)($report->nopassed ?? 0);
+                    }
 
-                        $menCount   = $employeesList->where('gender_key', '1')->count();
-                        $womenCount = $employeesList->where('gender_key', '2')->count();
+                    $menCount = $employeesList->where('gender_key', '1')->count();
+                    $womenCount = $employeesList->where('gender_key', '2')->count();
                     @endphp
 
                     <div style="border-top: 1px solid #e5e7eb; padding-top: 10px; margin-top: 14px; font-family: system-ui, -apple-system, sans-serif;">
@@ -359,15 +404,15 @@
                             <select name="chairman_fio" x-model="chairman" style="width:100%; padding:6px; border:1px solid #d1d5db; border-radius:6px; max-width:420px;">
                                 <option value="-">-- Выберите председателя --</option>
                                 @foreach($allComissionMembers as $member)
-                                    @php
-                                        $isChairman = $currentComission->where('note', 'Председатель')
-                                            ->filter(function($row) use ($member) {
-                                                return trim(mb_strtolower($row->fio)) === trim(mb_strtolower($member->fio));
-                                            })->first();
-                                    @endphp
-                                    <option value="{{ $member->fio }}" {{ $isChairman ? 'selected' : '' }}>
-                                        {{ $member->fio }} ({{ $member->position }})
-                                    </option>
+                                @php
+                                $isChairman = $currentComission->where('note', 'Председатель')
+                                ->filter(function($row) use ($member) {
+                                return trim(mb_strtolower($row->fio)) === trim(mb_strtolower($member->fio));
+                                })->first();
+                                @endphp
+                                <option value="{{ $member->fio }}" {{ $isChairman ? 'selected' : '' }}>
+                                    {{ $member->fio }} ({{ $member->position }})
+                                </option>
                                 @endforeach
                             </select>
                         </div>
@@ -377,12 +422,12 @@
                             <select name="deputy_fio" x-model="deputy" style="width:100%; padding:6px; border:1px solid #d1d5db; border-radius:6px; max-width:420px;">
                                 <option value="-">-- Выберите заместителя --</option>
                                 @foreach($allComissionMembers as $member)
-                                    @php
-                                        $isDeputy = $currentComission->where('note', 'Заместитель председателя')->where('fio', $member->fio)->first();
-                                    @endphp
-                                    <option value="{{ $member->fio }}" {{ $isDeputy ? 'selected' : '' }}>
-                                        {{ $member->fio }} ({{ $member->position }})
-                                    </option>
+                                @php
+                                $isDeputy = $currentComission->where('note', 'Заместитель председателя')->where('fio', $member->fio)->first();
+                                @endphp
+                                <option value="{{ $member->fio }}" {{ $isDeputy ? 'selected' : '' }}>
+                                    {{ $member->fio }} ({{ $member->position }})
+                                </option>
                                 @endforeach
                             </select>
                         </div>
@@ -392,15 +437,15 @@
                             <div style="display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 600px;">
                                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                                     @foreach($allComissionMembers as $member)
-                                        @php
-                                            $isMemberChecked = $currentComission->where('note', 'Член комиссии')->where('fio', $member->fio)->first();
-                                        @endphp
-                                        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; cursor: pointer;">
-                                            <input type="checkbox" name="comission_members[]" value="{{ $member->id }}" {{ $isMemberChecked ? 'checked' : '' }}
-                                                @change="toggleMember('{{ $member->fio }}')"
-                                                style="border-radius: 4px; border-color: #d1d5db; color: #3b82f6;">
-                                            <span>{{ $member->fio }}</span>
-                                        </label>
+                                    @php
+                                    $isMemberChecked = $currentComission->where('note', 'Член комиссии')->where('fio', $member->fio)->first();
+                                    @endphp
+                                    <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #374151; cursor: pointer;">
+                                        <input type="checkbox" name="comission_members[]" value="{{ $member->id }}" {{ $isMemberChecked ? 'checked' : '' }}
+                                            @change="toggleMember('{{ $member->fio }}')"
+                                            style="border-radius: 4px; border-color: #d1d5db; color: #3b82f6;">
+                                        <span>{{ $member->fio }}</span>
+                                    </label>
                                     @endforeach
                                 </div>
                                 <div style="font-size: 11px; color: #6b7280; display: flex; align-items: center; gap: 4px;">
@@ -462,7 +507,7 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($protocol->demand?->employees ?? [] as $index => $employee)
+                            @forelse($protocolEmployees as $index => $employee)
                             @php
                             $empTabNum = (string)($employee->tab_num ?? $employee->tab_number ?? '');
                             $sapRow = !empty($empTabNum) ? $sapUsers->get($empTabNum) : null;
@@ -557,14 +602,106 @@
 
             <!-- СОДЕРЖИМОЕ ВКЛАДКИ 3: ПРОТОКОЛ-->
             <div x-show="activeTab === 'protocol'" style="background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);" x-cloak>
-                <!-- ОТ -->
-                @if(isset($matrixNum) && $matrixNum == 4)
+                @if($protocol->is_main)
+                <div style="max-width: 1200px; margin: 0 auto;">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 20px; border-radius: 12px; background-color: rgba(245, 158, 11, 0.12); border: 1px solid #F59E0B; margin-bottom: 20px;">
+                        <div>
+                            <div style="font-size: 15px; font-weight: 700; color: #D97706;">
+                                Основной протокол ЕИСОТ № {{ $protocol->prot_num }}
+                            </div>
+                            <div style="font-size: 12px; color: #4b5563; margin-top: 2px;">
+                                Оценки в Основном протоколе не выставляются. Отметьте неявки (если есть) и нажмите «Сохранить отчет» — дочерние протоколы сформируются автоматически.
+                            </div>
+                        </div>
 
+                        <a href="{{ route('protocols.export-mintrud', $protocol->prot_id) }}"
+                               style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background-color: #ffffff; border: 1px solid #d1d5db; color: #111827; font-size: 12px; font-weight: 600; text-decoration: none;">
+                                📥 Выгрузить в ЛК Минтруда
+                            </a>
+
+                            <label style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background-color: #D97706; color: #ffffff; font-size: 12px; font-weight: 600; cursor: pointer;">
+                                📤 ID Минтруд (Реестр ОТ)
+                                <input type="file" form="importMintrudSingleForm" name="mintrud_file" accept=".xlsx,.xls,.csv" style="display: none;" onchange="document.getElementById('importMintrudSingleForm').submit()">
+                            </label>
+
+                        <span style="padding: 4px 12px; border-radius: 9999px; font-size: 12px; font-weight: 700; background-color: #FEF3C7; color: #B45309;">
+                            Статус: {{ $protocol->prot_status == 4 ? 'Исполнен / Закрыт' : 'Ожидает сдачи ЕИСОТ' }}
+                        </span>
+                    </div>
+
+                    <!-- Таблица слушателей Основного протокола и привязанных дочерних протоколов -->
+                    <div style="border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; background-color: #ffffff;">
+                        <div style="padding: 12px 16px; background-color: #f9fafb; border-bottom: 1px solid #e5e7eb; font-weight: 700; font-size: 13px; color: #111827;">
+                            Список слушателей и дочерние протоколы ЕИСОТ
+                        </div>
+
+                        <table style="width: 100%; border-collapse: collapse; font-size: 12px;">
+                            <thead>
+                                <tr style="background-color: #f3f4f6; border-bottom: 1px solid #e5e7eb; text-align: left; color: #374151;">
+                                    <th style="padding: 10px 12px; width: 45px; text-align: center;">№</th>
+                                    <th style="padding: 10px 12px; width: 90px;">Таб. №</th>
+                                    <th style="padding: 10px 12px;">ФИО слушателя</th>
+                                    <th style="padding: 10px 12px;">Должность</th>
+                                    <th style="padding: 10px 12px;">Результат проверки знаний</th>
+                                    <th style="padding: 10px 12px; width: 85px; text-align: center;">Неявка</th>
+                                    <th style="padding: 10px 12px;">Дочерний протокол</th>
+                                    <th style="padding: 10px 12px;">ID Минтруда (ЕИСОТ)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($protocolEmployees as $idx => $emp)
+                                @php
+                                $prog = $eisotProgress[$emp->id] ?? ['in_child' => false];
+                                $fio = trim(($emp->last_name ?? '') . ' ' . ($emp->first_name ?? '') . ' ' . ($emp->middle_name ?? '')) ?: ($emp->fio ?? '—');
+                                $empSnilsClean = preg_replace('/[^0-9]/', '', (string)($emp->pfr_certificate ?? ''));
+                                $dbRow = ($empSnilsClean ? $savedResults->get($empSnilsClean) : null)
+                                ?? $savedResults->get((string)($emp->tab_number ?? ''))
+                                ?? $savedResults->get((string)$emp->id);
+                                $isNoShow = str_contains(mb_strtolower((string)($dbRow?->markitog ?? '')), 'неяв');
+                                @endphp
+                                <tr style="border-bottom: 1px solid #e5e7eb;">
+                                    <td style="padding: 10px 12px; text-align: center; color: #6b7280;">{{ $idx + 1 }}</td>
+                                    <td style="padding: 10px 12px; font-family: monospace;">{{ $emp->tab_number ?? '—' }}</td>
+                                    <td style="padding: 10px 12px; font-weight: 600; color: #111827;">{{ $fio }}</td>
+                                    <td style="padding: 10px 12px; color: #4b5563;">{{ $emp->position ?? '—' }}</td>
+                                    <td style="padding: 10px 12px; font-weight: 600; color: {{ $isNoShow ? '#dc2626' : '#1e40af' }};">
+                                        {{ $isNoShow ? 'неявка' : 'Требуется проверка знаний в ЕИСОТ' }}
+                                    </td>
+                                    <td style="padding: 10px 12px; text-align: center;">
+                                        <input type="checkbox" name="results[{{ $emp->id }}][no_show]" value="1" {{ $isNoShow ? 'checked' : '' }}
+                                            style="width: 16px; height: 16px; accent-color: #dc2626; cursor: pointer;">
+                                    </td>
+                                    <td style="padding: 10px 12px;">
+                                        @if($isNoShow)
+                                        <span style="color: #9ca3af; font-size: 11px;">Не формируется (неявка)</span>
+                                        @elseif(!empty($prog['child_protocol']))
+                                        <a href="{{ route('protocols.report.create', $prog['child_protocol']->prot_id) }}"
+                                            style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; background: #fffbeb; border: 1px solid #f59e0b; color: #b45309; font-weight: 700; text-decoration: none;">
+                                            <span>№ {{ $prog['child_protocol']->prot_num }}</span>
+                                            <span style="font-weight: 400; font-size: 11px;">от {{ $prog['child_protocol']->prot_date ? \Carbon\Carbon::parse($prog['child_protocol']->prot_date)->format('d.m.Y') : '—' }}</span>
+                                            <span>→</span>
+                                        </a>
+                                        @else
+                                        <span style="color: #6b7280; font-size: 11px;">Будет создан при сохранении отчёта</span>
+                                        @endif
+                                    </td>
+                                    <td style="padding: 10px 12px; font-weight: 700; color: {{ !empty($prog['regnumber']) ? '#059669' : '#dc2626' }};">
+                                        {{ $prog['regnumber'] ?? 'Не присвоен' }}
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                @elseif(isset($matrixNum) && $matrixNum == 4)
+
+                <!-- ОТ -->
                 <div style="max-width: 1500px; margin: 0 auto; background: #fff; padding: 10px; border: 1px solid #d1d5db; position: relative;">
 
                     <!-- Правый верхний угол: Ссылка на ЕИСОТ -->
                     <div style="position: absolute; top: 15px; right: 20px; text-align: right; font-size: 11px; line-height: 1.3; font-weight: bold; color: #111827;">
-                        Приложение к протоколу № {{ $protocol->prot_num }} от {{ $protocol->date_start ? \Carbon\Carbon::parse($protocol->date_start)->format('d.m.Y') : '____' }}г.<br>
+                        Приложение к протоколу № {{ $protocol->prot_num }} от {{ ($protocol->prot_date ?? $protocol->date_end) ? \Carbon\Carbon::parse($protocol->prot_date ?? $protocol->date_end)->format('d.m.Y') : '____' }}г.<br>
                         <span style="font-weight: 500; font-style: italic; color: #4b5563;">Факт прохождения проверки знаний в ЕИСОТ.</span>
                     </div>
 
@@ -578,7 +715,7 @@
 
                     <!-- Номерной блок протокола -->
                     <div style="text-align: center; font-size: 14px; margin-bottom: 15px; font-weight: bold;">
-                        ПРОТОКОЛ &nbsp; № &nbsp; <span style="border-bottom: 1px solid #000; padding: 0 15px;">{{ $protocol->prot_num }}</span> &nbsp; от &nbsp; <span style="border-bottom: 1px solid #000; padding: 0 20px;">{{ $protocol->date_start ? \Carbon\Carbon::parse($protocol->date_start)->format('d.m.Y') : '____' }}</span>
+                        ПРОТОКОЛ &nbsp; № &nbsp; <span style="border-bottom: 1px solid #000; padding: 0 15px;">{{ $protocol->prot_num }}</span> &nbsp; от &nbsp; <span style="border-bottom: 1px solid #000; padding: 0 20px;">{{ ($protocol->prot_date ?? $protocol->date_end) ? \Carbon\Carbon::parse($protocol->prot_date ?? $protocol->date_end)->format('d.m.Y') : '____' }}</span>
                     </div>
 
                     <div style="font-size: 11px; text-align: center; margin-bottom: 14px; font-style: italic; color: #374151;">
@@ -601,7 +738,7 @@
                     <div style="font-size: 11px; border: 1px solid #7f8c8d; border-radius: 6px; overflow: hidden; margin-bottom: 20px; max-width: 450px;">
                         <div style="display: grid; grid-template-columns: 280px 1fr; border-bottom: 1px solid #e5e7eb; padding: 6px 12px; background: #f9fafb;">
                             <div>Начало обучения / Окончание обучения:</div>
-                            <div style="font-weight: 700; text-align: center;">{{ $protocol->date_start ? \Carbon\Carbon::parse($protocol->date_start)->format('d.m.Y') : '—' }}</div>
+                            <div style="font-weight: 700; text-align: center;">{{ $protocol->date_start ? \Carbon\Carbon::parse($protocol->date_start)->format('d.m.Y') : '—' }} / {{ ($protocol->prot_date ?? $protocol->date_end) ? \Carbon\Carbon::parse($protocol->prot_date ?? $protocol->date_end)->format('d.m.Y') : '____' }}</div>
                         </div>
                         <div style="display: grid; grid-template-columns: 280px 1fr; border-bottom: 1px solid #e5e7eb; padding: 6px 12px;">
                             <div>Количество часов по программе:</div>
@@ -663,6 +800,8 @@
                                 if (!empty($empSnilsClean)) { $dbRow = $savedResults->get($empSnilsClean); }
                                 if (!$dbRow && !empty($empTabNum)) { $dbRow = $savedResults->get($empTabNum); }
                                 if (!$dbRow) { $dbRow = $savedResults->get((string)$employee->id); }
+                                if (!$dbRow && !empty($protocol->parent_protocol_id)) { $dbRow = $savedResults->first(); }
+
 
                                 $studentKey = $employee->id;
                                 $empFullName = trim(($employee->last_name ?? '') . ' ' . ($employee->first_name ?? '') . ' ' . ($employee->middle_name ?? ''));
@@ -722,7 +861,7 @@
                                     <!-- Колонка 11: Дата окончания (факт) -->
                                     <td style="border-right: 1px solid #000000; padding: 4px; text-align: center;">
                                         <input type="date" name="results[{{ $studentKey }}][end_fact]"
-                                            value="{{ $dbRow?->enddatefact ?? $protocol->date_end ? \Carbon\Carbon::parse($dbRow?->enddatefact ?? $protocol->date_end)->format('Y-m-d') : '' }}"
+                                            value="{{ $dbRow?->enddatefact ?? $protocol->prot_date ?? $protocol->date_end ? \Carbon\Carbon::parse($dbRow?->enddatefact ?? $protocol->date_end)->format('Y-m-d') : '' }}"
                                             style="all: unset; width: 100%; padding: 2px; font-size: 10px; border: 1px solid #d1d5db; border-radius: 4px; background: #fff;">
                                     </td>
 
@@ -967,69 +1106,94 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @forelse($protocol->demand?->employees ?? [] as $index => $employee)
+                            @forelse($protocolEmployees as $index => $employee)
                                 @php
-                                $empSnilsRaw = $employee->pfr_certificate ?? '';
-                                $empSnilsClean = !empty($empSnilsRaw) ? preg_replace('/[^0-9]/', '', $empSnilsRaw) : '';
-                                $empTabNum = (string)($employee->tab_number ?? '');
+                                    $empSnilsRaw = $employee->pfr_certificate ?? '';
+                                    $empSnilsClean = !empty($empSnilsRaw) ? preg_replace('/[^0-9]/', '', $empSnilsRaw) : '';
+                                    $empTabNum = (string)($employee->tab_number ?? '');
 
-                                $dbRow = null;
-                                if (!empty($empSnilsClean)) { $dbRow = $savedResults->get($empSnilsClean); }
-                                if (!$dbRow && !empty($empTabNum)) { $dbRow = $savedResults->get($empTabNum); }
-                                if (!$dbRow) { $dbRow = $savedResults->get((string)$employee->id); }
+                                    $dbRow = null;
+                                    if (!empty($empSnilsClean)) { $dbRow = $savedResults->get($empSnilsClean); }
+                                    if (!$dbRow && !empty($empTabNum)) { $dbRow = $savedResults->get($empTabNum); }
+                                    if (!$dbRow) { $dbRow = $savedResults->get((string)$employee->id); }
 
-                                $studentKey = $employee->id;
+                                    $studentKey = $employee->id;
+                                    $currentStatus = $dbRow?->markitog ?? 'зачет';
                                 @endphp
-                                <tr style="border-bottom: 1px solid #7f8c8d; height: 36px;">
+                                <tr style="border-bottom: 1px solid #7f8c8d; height: 36px;" x-data="{ rowStatus: '{{ $currentStatus }}' }">
                                     <td style="border-right: 1px solid #7f8c8d; padding: 6px; text-align: center; color: #6b7280;">{{ $index + 1 }}</td>
                                     <td style="border-right: 1px solid #7f8c8d; padding: 6px; text-align: center;">{{ $employee->tab_number ?? '—' }}</td>
-                                    <td style="border-right: 1px solid #7f8c8d; padding: 6px; font-weight: 700;">{{ $employee->last_name ?? '—' }} {{ $employee->first_name ?? '—' }}</td>
+                                    <td style="border-right: 1px solid #7f8c8d; padding: 6px; font-weight: 700;">{{ $employee->last_name ?? '—' }} {{ $employee->first_name ?? '—' }} {{ $employee->middle_name ?? '' }}</td>
                                     <td style="border-right: 1px solid #7f8c8d; padding: 6px; font-size: 10px;">{{ $employee->position ?? '—' }}</td>
                                     <td style="border-right: 1px solid #7f8c8d; padding: 6px; text-align: center;">{{ $employee->rank ?? '—' }}</td>
-                                    <!-- 6. селект Итогового зачета -->
+
+                                    <!-- 6. Итоговый зачет -->
                                     <td style="border-right: 1px solid #7f8c8d; padding: 4px; text-align: center;">
-                                        <select name="results[{{ $employee }}][status]" style="width: 100%; padding: 3px; font-size: 11px; border: 1px solid #d1d5db; border-radius: 4px;">
-                                            <option value="зачет" {{ ($dbRow?->markitog ?? 'зачет') == 'зачет' ? 'selected' : '' }}>зачет</option>
-                                            <option value="незачет" {{ ($dbRow?->markitog ?? '') == 'незачет' ? 'selected' : '' }}>незачет</option>
-                                            <option value="неявка" {{ ($dbRow?->markitog ?? '') == 'неявка' ? 'selected' : '' }}>неявка</option>
+                                        <select name="results[{{ $studentKey }}][status]" x-model="rowStatus" style="width: 100%; padding: 3px; font-size: 11px; border: 1px solid #d1d5db; border-radius: 4px;">
+                                            <option value="зачет">зачет</option>
+                                            <option value="незачет">незачет</option>
+                                            <option value="неявка">неявка</option>
                                         </select>
                                     </td>
-                                    <!-- 7. инпут Оценки за практику -->
+
+                                    <!-- 7. Оценка за практику -->
                                     <td style="border-right: 1px solid #7f8c8d; padding: 4px;">
-                                        <input type="text" name="results[{{ $employee->id }}][practice_mark]"
+                                        <input type="text" name="results[{{ $studentKey }}][practice_mark]"
                                             value="{{ $dbRow?->markpractic ?? '' }}"
                                             placeholder="отл / 5" style="width: 100%; padding: 4px; font-size: 11px; border: 1px solid #d1d5db; border-radius: 4px; text-align: center;">
                                     </td>
-                                    <!-- 8. инпут Присваиваемого разряда -->
+
+                                    <!-- 8. Присваиваемый разряд -->
                                     <td style="border-right: 1px solid #7f8c8d; padding: 4px;">
-                                        <input type="number" name="results[{{ $employee->id }}][assigned_rank]"
+                                        <input type="number" name="results[{{ $studentKey }}][assigned_rank]"
                                             value="{{ $dbRow?->assignedgrade ?? '' }}"
                                             style="width: 100%; padding: 4px; font-size: 11px; border: 1px solid #d1d5db; border-radius: 4px; text-align: center;">
                                     </td>
+
                                     <td style="border-right: 1px solid #7f8c8d; padding: 6px; font-size: 10px;">{{ $employee->level_3_name ?? '—' }}</td>
-                                    <!-- 10. результат тестирования (%) -->
+
+                                    <!-- 10. Результат тестирования (%) -->
                                     <td style="border-right: 1px solid #7f8c8d; padding: 4px;">
-                                        <input type="text" name="results[{{ $employee }}][test_result]"
+                                        <input type="text" name="results[{{ $studentKey }}][test_result]"
                                             value="{{ $dbRow?->resulttest ?? '' }}"
                                             placeholder="90%" style="width: 100%; padding: 4px; font-size: 11px; border: 1px solid #d1d5db; border-radius: 4px; text-align: center; font-weight: 600;">
                                     </td>
+
                                     <td style="border-right: 1px solid #7f8c8d; padding: 6px; text-align: center; color: #9ca3af; font-size: 10px; font-style: italic;">место подписи</td>
 
+                                    <!-- 12. Начало обуч. (факт) — открыто только при неявке -->
                                     <td style="border-right: 1px solid #7f8c8d; padding: 4px; text-align: center;">
-                                        <input type="date" name="results[{{ $employee }}][start_fact]" value="{{ $dbRow?->begindatefact ?? $protocol->date_start ? \Carbon\Carbon::parse($dbRow?->begindatefact ?? $protocol->date_start)->format('Y-m-d') : '' }}" style="width: 100%; padding: 2px; font-size: 10px; border: 1px solid #d1d5db; border-radius: 4px;">
+                                        <input type="date" name="results[{{ $studentKey }}][start_fact]"
+                                            :readonly="rowStatus !== 'неявка'"
+                                            :style="rowStatus !== 'неявка' ? 'background-color: #f3f4f6; color: #6b7280; cursor: not-allowed;' : 'background-color: #ffffff; color: #111827;'"
+                                            value="{{ ($dbRow?->begindatefact ?? $protocol->date_start) ? \Carbon\Carbon::parse($dbRow?->begindatefact ?? $protocol->date_start)->format('Y-m-d') : '' }}"
+                                            style="width: 100%; padding: 2px; font-size: 10px; border: 1px solid #d1d5db; border-radius: 4px;">
                                     </td>
+
+                                    <!-- 13. Окончание обуч. (факт) — открыто только при неявке -->
                                     <td style="border-right: 1px solid #7f8c8d; padding: 4px; text-align: center;">
-                                        <input type="date" name="results[{{ $employee }}][end_fact]" value="{{ $dbRow?->enddatefact ?? $protocol->date_end ? \Carbon\Carbon::parse($dbRow?->enddatefact ?? $protocol->date_end)->format('Y-m-d') : '' }}" style="width: 100%; padding: 2px; font-size: 10px; border: 1px solid #d1d5db; border-radius: 4px;">
+                                        <input type="date" name="results[{{ $studentKey }}][end_fact]"
+                                            :readonly="rowStatus !== 'неявка'"
+                                            :style="rowStatus !== 'неявка' ? 'background-color: #f3f4f6; color: #6b7280; cursor: not-allowed;' : 'background-color: #ffffff; color: #111827;'"
+                                            value="{{ ($dbRow?->enddatefact ?? $protocol->prot_date ?? $protocol->date_end) ? \Carbon\Carbon::parse($dbRow?->enddatefact ?? $protocol->prot_date ?? $protocol->date_end)->format('Y-m-d') : '' }}"
+                                            style="width: 100%; padding: 2px; font-size: 10px; border: 1px solid #d1d5db; border-radius: 4px;">
                                     </td>
+
+                                    <!-- 14. Пройдено (час.) — открыто только при неявке, проверка < часов по программе -->
                                     <td style="padding: 4px; text-align: center;">
-                                        <input type="number" name="results[{{ $employee }}][hours_fact]" value="{{ (int)($dbRow?->counthourfact ?? $protocol->program_hours ?? 0) }}" style="width: 55px; padding: 4px; font-size: 11px; border: 1px solid #d1d5db; border-radius: 4px; text-align: center;">
+                                        <input type="number" name="results[{{ $studentKey }}][hours_fact]"
+                                            :readonly="rowStatus !== 'неявка'"
+                                            :max="rowStatus === 'неявка' ? {{ max(0, (int)($valProgramHours ?? 1) - 1) }} : {{ (int)($valProgramHours ?? 0) }}"
+                                            :style="rowStatus !== 'неявка' ? 'background-color: #f3f4f6; color: #6b7280; cursor: not-allowed;' : 'background-color: #fffbeb; border-color: #f59e0b; color: #111827;'"
+                                            value="{{ (int)($dbRow?->counthourfact ?? $valProgramHours ?? 0) }}"
+                                            style="width: 55px; padding: 4px; font-size: 11px; border: 1px solid #d1d5db; border-radius: 4px; text-align: center;">
                                     </td>
                                 </tr>
                                 @empty
                                 <tr>
                                     <td colspan="14" style="padding: 24px; text-align: center; color: #9ca3af;">Список сотрудников для формирования протокола Курсов отсутствует</td>
                                 </tr>
-                                @endforelse
+                            @endforelse
                             </tbody>
                         </table>
                         <!-- БЛОК ПОДПИСЕЙ И ДОЛЖНОСТНЫХ ЛИЦ КОМИССИИ -->
@@ -1046,14 +1210,14 @@
                             <div style="border-top: 1px solid #e5e7eb; padding-top: 12px; display: grid; grid-template-columns: 280px 1fr; align-items: center; gap: 16px; min-height: 38px;">
                                 <div style="font-weight: 800; text-transform: uppercase; font-size: 11px; color: #4b5563; letter-spacing: 0.05em;">Члены комиссии:</div>
                                 <div style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center;">
-                                    <div style="font-size: 11px; color: #4b5563; font-style: italic;" 
-                                         x-show="selectedMembers.length === 0 || selectedMembers.includes('-')">
+                                    <div style="font-size: 11px; color: #4b5563; font-style: italic;"
+                                        x-show="selectedMembers.length === 0 || selectedMembers.includes('-')">
                                         Члены комиссии не выбраны
                                     </div>
                                     <template x-for="(member, index) in selectedMembers" :key="index">
-                                        <span x-show="member !== '-'" 
-                                              style="font-size: 12px; font-weight: 600; color: #111827; background-color: #ffffff; border: 1px solid #d1d5db; border-radius: 4px; padding: 4px 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);" 
-                                              x-text="member">
+                                        <span x-show="member !== '-'"
+                                            style="font-size: 12px; font-weight: 600; color: #111827; background-color: #ffffff; border: 1px solid #d1d5db; border-radius: 4px; padding: 4px 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.02);"
+                                            x-text="member">
                                         </span>
                                     </template>
                                 </div>
@@ -1072,8 +1236,8 @@
                         </div>
                     </div>
                     @else
-                        <h3 style="font-size: 15px; font-weight: 700; color: #111827;">Протокол заседания комиссии: {{ $learningTypeName }}</h3>
-                        <p class="text-gray-500 text-sm mt-2">Спецификация и поля оценок для данного направления будут добавлены на следующих этапах.</p>
+                    <h3 style="font-size: 15px; font-weight: 700; color: #111827;">Протокол заседания комиссии: {{ $learningTypeName }}</h3>
+                    <p class="text-gray-500 text-sm mt-2">Спецификация и поля оценок для данного направления будут добавлены на следующих этапах.</p>
                     @endif
                 </div>
                 <div style="margin-top: 32px; padding-top: 20px; border-top: 1px solid #e5e7eb; display: flex; justify-content: flex-end; gap: 12px;">
@@ -1082,5 +1246,16 @@
                     <button type="submit" style="padding: 8px 24px; border: none; border-radius: 6px; background: #10b981; color: #ffffff; font-weight: 600; font-size: 13px; cursor: pointer; h-[36px]; box-shadow: 0 1px 2px rgba(0,0,0,0.05);" onmouseover="this.style.backgroundColor='#059669'" onmouseout="this.style.backgroundColor='#10b981'">💾 Сохранить отчет</button>
                 </div>
         </form>
+        @if($protocol->is_main)
+        <form id="importMintrudSingleForm" action="{{ route('protocols.import-mintrud') }}" method="POST" enctype="multipart/form-data" style="display: none;">
+            @csrf
+            <input type="hidden" name="protocol_id" value="{{ $protocol->prot_id }}">
+        </form>
+        @endif
+        <form id="importTestResultsForm" action="{{ route('protocols.import-test-results', $protocol->prot_id) }}" method="POST" enctype="multipart/form-data" style="display: none;">
+            @csrf
+        </form>
+
+
     </div>
 </x-layouts.app-with-sidebar>

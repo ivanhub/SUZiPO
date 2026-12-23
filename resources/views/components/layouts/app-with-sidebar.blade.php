@@ -75,12 +75,13 @@
                     <a href="{{ route('protocols.index') }}" class="suzipo-nav-dropdown-link">Все протоколы</a>
                     <div style="margin: 4px 0; border-top: 1px solid var(--border-color);"></div>
                         @foreach(config('protocols.map') as $slug => $code)
-                            <a href="{{ route('protocols.index', ['status' => $slug]) }}" class="suzipo-nav-dropdown-link">
-                                {{ config("protocols.labels.$code") }}
-                            </a>
+                            @if(!is_numeric($slug))
+                                <a href="{{ route('protocols.index', ['status' => $slug]) }}" class="suzipo-nav-dropdown-link">
+                                    {{ config("protocols.labels.$code") }}
+                                </a>
+                            @endif
                         @endforeach
-                    </div>
-
+                </div>
             </div>
 
             <!-- Программы -->

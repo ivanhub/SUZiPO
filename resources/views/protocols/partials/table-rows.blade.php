@@ -33,8 +33,8 @@
     </td>
 
     <!-- Курс / Квалификация -->
-    <td style="font-weight: 500; color: var(--text-primary); white-space: normal; overflow: hidden; text-overflow: ellipsis;" title="{{ $protocol->demand?->course?->course ?? '' }}">
-        {{ $protocol->demand?->course?->course ?? '—' }}
+    <td style="font-weight: 500; color: var(--text-primary); white-space: normal; overflow: hidden; text-overflow: ellipsis;" title="{{ $protocol->effective_demand?->course?->course ?? '—' }}">
+        {{ $protocol->effective_demand?->course?->course ?? '—' }}
         @if(isset($protocol->demand?->production_break))
             <div style="font-size: 11px; color: var(--text-secondary); margin-top: 2px;">Разрыв: {{ $protocol->demand?->production_break }}</div>
         @endif
@@ -50,14 +50,13 @@
         {{ $protocol->date_end ? \Carbon\Carbon::parse($protocol->date_end)->format('d.m.Y') : '—' }}
     </td>
 
-    <!-- Создатель / Редактор -->
+    <!-- Создатель -->
     <td style="text-align: left;">
         <div style="font-weight: 500; color: var(--text-primary);">{{ $protocol->editor?->name ?? '—' }}</div>
-        <div style="font-size: 11px; color: var(--text-secondary);">Ред: —</div>
     </td>
 
     <!-- № Заявки -->
-    <td style="color: var(--text-secondary);">№ {{ $protocol->demand?->req_number ?? '—' }}</td>
+    <td style="color: var(--text-secondary);">№ {{ $protocol->demand?->req_id ?? '—' }}</td>
 
     <!-- Дата Заявки -->
     <td style="color: var(--text-secondary);">
@@ -66,7 +65,7 @@
 
     <!-- Квалификация -->
     <td style="color: var(--text-secondary); white-space: normal; overflow: hidden; text-overflow: ellipsis;">
-        {{ $protocol->demand?->profession?->profession ?? '—' }}
+        {{ $protocol->demand?->profession->name ?? '—' }}
     </td>
 
     <!-- Преподаватель -->
@@ -83,7 +82,7 @@
     <td style="color: var(--text-primary); white-space: normal; overflow: hidden; text-overflow: ellipsis;">
         {{ $protocol->demand?->curator?->fio ?? '—' }}
     </td>
-
+    
     <!-- Действия -->
     <td style="text-align: right;">
         <div style="display: inline-flex; align-items: center; gap: 4px;">

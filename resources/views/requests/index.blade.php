@@ -243,6 +243,11 @@
                                 <span style="display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 12px; font-size: 11.5px; font-weight: 500; background-color: {{ $badgeBg }}; color: {{ $badgeColor }};">
                                     {{ $request->status_label }}
                                 </span>
+                                @if($request->is_eisot)
+                                    <span style="display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 9999px; font-size: 10px; font-weight: 700; background-color: rgba(245, 158, 11, 0.18); color: #D97706; border: 1px solid #F59E0B; vertical-align: middle;">
+                                        ЕИСОТ
+                                    </span>
+                                @endif
                             </td>
                             <!-- Разов. -->
                             <td style="color: var(--table-row-text);">{{ $request->one_time ? 'Да' : 'Нет' }}</td>
