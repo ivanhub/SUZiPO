@@ -53,6 +53,7 @@ final class CourseService
                     'self_study_hours' => null,
                     'practice_hours' => ($course->fulltime_practice_hours ?? 0) + ($course->distance_practice_hours ?? 0),
                     'rank' => $course->rank,
+                    'audience' => $this->parseAudience($course->audience),
                 ])
         );
 
@@ -69,6 +70,7 @@ final class CourseService
                     'self_study_hours' => null,
                     'practice_hours' => ($course->fulltime_practice_hours ?? 0) + ($course->distance_practice_hours ?? 0),
                     'rank' => $course->rank,
+                    'audience' => $this->parseAudience($course->audience),
                 ])
         );
 
@@ -85,6 +87,7 @@ final class CourseService
                     'self_study_hours' => null,
                     'practice_hours' => ($course->fulltime_practice_hours ?? 0) + ($course->distance_practice_hours ?? 0),
                     'rank' => $course->rank,
+                    'audience' => $this->parseAudience($course->audience),
                 ])
         );
 
@@ -101,6 +104,7 @@ final class CourseService
                     'self_study_hours' => null,
                     'practice_hours' => ($course->fulltime_practice_hours ?? 0) + ($course->distance_practice_hours ?? 0),
                     'rank' => $course->rank,
+                    'audience' => $this->parseAudience($course->audience),
                 ])
         );
 
@@ -128,9 +132,27 @@ final class CourseService
                 'self_study_hours' => null,
                 'practice_hours' => null,
                 'rank' => null,
+                'audience' => [],
             ])
             ->unique('name')
             ->sortBy('name')
             ->values();
+    }
+
+    /**
+     * Парсим аудитории из строки матрицы
+     * "4202\n1215\n1216\n1217" → ["4202", "1215", "1216", "1217"]
+     */
+    private function parseAudience(?string $audience): array
+    {
+        if (empty($audience)) {
+            return [];
+        }
+
+        // Разделяем по переносу строки, запятой или точке с запятой
+        $items = preg_split('/[\n\r,;]+/', $audience);
+
+        // Убираем пустые значения и пробелы
+        return array_values(array_filter(array_map('trim', $items), fn($item) => $item !== ''));
     }
 }
