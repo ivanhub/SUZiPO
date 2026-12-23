@@ -231,6 +231,27 @@ class ExcelReportService
             $sheetProt->setCellValue('F' . (31 + $insertedRows), 'Логинова И.М.');
             $sheetProt->setCellValue('B' . (35 + $insertedRows), 'Исполнитель: ' . ($report->specialist ?? '—'));
         }
+
+
+        if ($sheetReport) {
+            $this->prepareSheetForPrintAndProtect($sheetReport, 11, ['B', 'C']);
+        }
+        if ($sheetList) {
+            $this->prepareSheetForPrintAndProtect($sheetList, 17, ['D', 'E', 'G', 'H', 'I']);
+        }
+        if ($sheetProt) {
+            $this->prepareSheetForPrintAndProtect($sheetProt, 20, ['C', 'D', 'I']);
+        }
+
+        // Сохранение копии в сетевую папку (если путь задан в .env через PROTOCOLS_NETWORK_PATH)
+        $networkDir = env('PROTOCOLS_NETWORK_PATH');
+        if (!empty($networkDir) && is_dir($networkDir)) {
+            $safeNum = str_replace(['/', '\\', ':', '*', '?', '"', '<', '>', '|'], '_', (string) $protocol->prot_num);
+            $networkFilePath = rtrim($networkDir, '/\\') . DIRECTORY_SEPARATOR . "Протокол_{$safeNum}.xlsx";
+            $writer = IOFactory::createWriter($spreadsheet, 'Xlsx');
+            $writer->save($networkFilePath);
+        }
+
         return $spreadsheet;
     }
 
@@ -365,6 +386,52 @@ class ExcelReportService
         }
 
         return $spreadsheet;
+    }
+
+        private function prepareSheetForPrintAndProtect(\PhpOffice\PhpSpreadsheet\Worksheet\Worksheet $sheet, int $startDataRow = 17, array $textColumns = ['C', 'D', 'G', 'I']): void
+    {
+        // 1. Настройка страницы для корректной печати (A4, альбомная, все колонки на 1 лист по ширине)
+        $pageSetup = $sheet->getPageSetup();
+        $pageSetup->setOrientation(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::ORIENTATION_LANDSCAPE);
+        $pageSetup->setPaperSize(\PhpOffice\PhpSpreadsheet\Worksheet\PageSetup::PAPERSIZE_A4);
+        $pageSetup->setFitToWidth(1);
+        $pageSetup->setFitToHeight(0);
+        $sheet->setShowGridlines(true);
+
+        // 2. Расчёт точной высоты каждой строки по длине самого длинного текста в ней
+        $highestRow = $sheet->getHighestRow();
+        for ($row = $startDataRow; $row <= $highestRow; $row++) {
+            $maxLines = 1;
+            foreach ($textColumns as $col) {
+                $val = trim((string) $sheet->getCell($col . $row)->getValue());
+                if ($val === '') continue;
+
+                $colWidth = $sheet->getColumnDimension($col)->getWidth();
+                if ($colWidth <= 0) {
+                    $colWidth = 22;
+                }
+                $effectiveCharsPerLine = max(10, (int) floor($colWidth * 0.85));
+                $linesCount = 0;
+                foreach (explode("\n", $val) as $paragraph) {
+                    $linesCount += max(1, (int) ceil(mb_strlen($paragraph) / $effectiveCharsPerLine));
+                }
+                if ($linesCount > $maxLines) {
+                    $maxLines = $linesCount;
+                }
+            }
+
+            if ($maxLines > 1) {
+                $sheet->getRowDimension($row)->setRowHeight($maxLines * 15 + 8);
+            }
+        }
+
+        // 3. Защита листа: запрещаем редактирование данных, разрешаем ТОЛЬКО форматирование столбцов и строк
+        $protection = $sheet->getProtection();
+        $protection->setSheet(true);
+        $protection->setFormatColumns(false); // false = разрешить менять ширину столбцов
+        $protection->setFormatRows(false);    // false = разрешить менять высоту строк
+        $protection->setSelectLockedCells(false);
+        $protection->setSelectUnlockedCells(false);
     }
 
 }

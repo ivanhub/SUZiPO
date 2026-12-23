@@ -1197,6 +1197,7 @@ class ComposerStaticInitfa6c853957daeddb55989bffc6cd4e11
         'App\\Http\\Controllers\\RequestsTeachersController' => __DIR__ . '/../..' . '/app/Http/Controllers/RequestsTeachersController.php',
         'App\\Http\\Controllers\\TrainingTypeController' => __DIR__ . '/../..' . '/app/Http/Controllers/TrainingTypeController.php',
         'App\\Http\\Middleware\\NoCache' => __DIR__ . '/../..' . '/app/Http/Middleware/NoCache.php',
+        'App\\Http\\Middleware\\WindowsSsoAuthenticate' => __DIR__ . '/../..' . '/app/Http/Middleware/WindowsSsoAuthenticate.php',
         'App\\Http\\Requests\\Auth\\LoginRequest' => __DIR__ . '/../..' . '/app/Http/Requests/Auth/LoginRequest.php',
         'App\\Http\\Requests\\ProfileUpdateRequest' => __DIR__ . '/../..' . '/app/Http/Requests/ProfileUpdateRequest.php',
         'App\\Imports\\OrdersImport' => __DIR__ . '/../..' . '/app/Imports/OrdersImport.php',

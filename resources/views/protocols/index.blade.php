@@ -16,6 +16,12 @@
             style="padding: 12px 16px; background-color: rgba(16, 185, 129, 0.12); border: 1px solid #10B981; color: #10B981; border-radius: 10px; font-size: 13px; margin-bottom: 20px; font-weight: 500; display: flex; align-items: center; gap: 8px;">
             ✅ {{ session('success') }}
         </div>
+        @if(session('error'))
+        <div style="padding: 12px 16px; background-color: rgba(239, 68, 68, 0.12); border: 1px solid #EF4444; color: #DC2626; border-radius: 10px; font-size: 13px; margin-bottom: 20px; font-weight: 500;">
+            ⚠️ {{ session('error') }}
+        </div>
+        @endif
+
         @endif
 
         <!-- Панель вкладок и кнопка выгрузки -->
@@ -32,13 +38,24 @@
                 </div>
 
 
-            <button type="button" @click="isDownloadModalOpen = true"
-                    style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; font-size: 12px; font-weight: 500; color: var(--text-primary); cursor: pointer; margin-bottom: 8px;">
-                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                </svg>
-                Загрузить отчёт из БД
-            </button>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                <!-- <form action="{{ route('protocols.import-mintrud') }}" method="POST" enctype="multipart/form-data" style="margin: 0;">
+                    @csrf
+                    <label style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background-color: #FEF3C7; border: 1px solid #F59E0B; border-radius: 10px; font-size: 12px; font-weight: 600; color: #B45309; cursor: pointer;">
+                        <span>📤 ID Минтруд</span>
+                        <input type="file" name="mintrud_file" accept=".xlsx,.xls,.csv" style="display: none;" onchange="this.form.submit()">
+                    </label>
+                </form> -->
+
+                <button type="button" @click="isDownloadModalOpen = true"
+                        style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 10px; font-size: 12px; font-weight: 500; color: var(--text-primary); cursor: pointer;">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Загрузить отчёт из БД
+                </button>
+            </div>
+
         </div>
         <!-- Модальное окно выгрузки отчёта из БД -->
         <div x-show="isDownloadModalOpen"
@@ -226,7 +243,7 @@
                         <th>Курс / Квалификация</th>
                         <th>Начало</th>
                         <th>Окончание</th>
-                        <th>Создатель / Редактор</th>
+                        <th>Создатель</th>
                         <th>№ Заяв.</th>
                         <th>Дата Заяв.</th>
                         <th>Квалификация</th>
@@ -369,9 +386,12 @@
             editData: {},
             activeTab: (() => {
                 const map = @json(config('protocols.map'));
-                const urlStatus = new URLSearchParams(window.location.search).get('status');
-                return (urlStatus && map[urlStatus]) ? map[urlStatus] : 'all';
+                const params = new URLSearchParams(window.location.search);
+                const rawTab = params.get('activeTab') || params.get('status');
+                if (!rawTab || rawTab === 'all') return 'all';
+                return map[rawTab] ?? String(rawTab);
             })(),
+
             searchId: '',
             searchStatus: '',
             searchProtNum: '',
@@ -418,14 +438,17 @@
                 });
             },
 
-            switchTab(tabId) {
-                this.activeTab = tabId;
-                this.fetchData();
+                        switchTab(tabId) {
+                this.activeTab = String(tabId);
+                this.fetchData(1);
             },
 
-            fetchData() {
+            fetchData(page = 1) {
+                const currentPerPage = new URLSearchParams(window.location.search).get('per_page') || '10';
                 let params = new URLSearchParams({
                     activeTab: this.activeTab,
+                    page: page,
+                    per_page: currentPerPage,
                     searchId: this.searchId || '',
                     searchStatus: this.searchStatus || '',
                     searchProtNum: this.searchProtNum || '',
@@ -438,7 +461,10 @@
                     searchCurator: this.searchCurator || ''
                 });
 
-                fetch(`${window.location.pathname}?${params.toString()}`, {
+                const newUrl = `${window.location.pathname}?${params.toString()}`;
+                window.history.replaceState({}, '', newUrl);
+
+                fetch(newUrl, {
                         headers: {
                             'X-Requested-With': 'XMLHttpRequest'
                         }
@@ -447,16 +473,36 @@
                     .then(html => {
                         let parser = new DOMParser();
                         let doc = parser.parseFromString(html, 'text/html');
+
                         let newBody = doc.getElementById('table-body');
                         if (newBody) {
                             document.getElementById('table-body').innerHTML = newBody.innerHTML;
-                        } else {
-                            document.getElementById('table-body').innerHTML = html;
+                        }
+
+                        let newPagination = doc.getElementById('pagination-container');
+                        if (newPagination) {
+                            document.getElementById('pagination-container').innerHTML = newPagination.innerHTML;
                         }
                     })
                     .catch(error => console.error('Ошибка фильтрации:', error));
             }
         }));
+    });
+
+    document.addEventListener('click', function (e) {
+        const link = e.target.closest('#pagination-container a[href]');
+        if (!link) return;
+
+        e.preventDefault();
+        const linkUrl = new URL(link.href);
+        const page = linkUrl.searchParams.get('page') || 1;
+
+        const rootEl = document.querySelector('[x-data="protocolsComponent()"]');
+        if (rootEl && rootEl._x_dataStack) {
+            rootEl._x_dataStack[0].fetchData(page);
+        } else {
+            window.location.href = link.href;
+        }
     });
 
     function changePerPage(limit) {
@@ -465,4 +511,5 @@
         url.searchParams.set('page', '1');
         window.location.href = url.toString();
     }
+
 </script>

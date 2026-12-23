@@ -91,6 +91,7 @@ return array(
     'App\\Http\\Controllers\\RequestsTeachersController' => $baseDir . '/app/Http/Controllers/RequestsTeachersController.php',
     'App\\Http\\Controllers\\TrainingTypeController' => $baseDir . '/app/Http/Controllers/TrainingTypeController.php',
     'App\\Http\\Middleware\\NoCache' => $baseDir . '/app/Http/Middleware/NoCache.php',
+    'App\\Http\\Middleware\\WindowsSsoAuthenticate' => $baseDir . '/app/Http/Middleware/WindowsSsoAuthenticate.php',
     'App\\Http\\Requests\\Auth\\LoginRequest' => $baseDir . '/app/Http/Requests/Auth/LoginRequest.php',
     'App\\Http\\Requests\\ProfileUpdateRequest' => $baseDir . '/app/Http/Requests/ProfileUpdateRequest.php',
     'App\\Imports\\OrdersImport' => $baseDir . '/app/Imports/OrdersImport.php',

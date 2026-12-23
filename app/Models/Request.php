@@ -24,13 +24,15 @@ class Request extends Model
     const STATUS_URP_EDIT = 'urpedit';
 
     protected $table = 'requests';
-    protected $fillable = [
+        protected $fillable = [
         'req_number',
         'req_id',
-        'protection_requested', // для запроса снятия защиты
+        'protection_requested',
         'user_id',
         'status',
         'one_time',
+        'is_eisot',
+        'parent_request_id',
         'start_date',
         'end_date',
         'issue_date',
@@ -57,11 +59,23 @@ class Request extends Model
     ];
 
     protected $casts = [
-        'one_time' => 'boolean',
+        'one_time'   => 'boolean',
+        'is_eisot'   => 'boolean',
         'start_date' => 'date',
-        'end_date' => 'date',
+        'end_date'   => 'date',
         'issue_date' => 'date',
     ];
+
+    public function parentRequest(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_request_id');
+    }
+
+    public function childEisotRequests(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_request_id');
+    }
+
 
     /**
      * Маппинг полей на русские названия
@@ -301,4 +315,36 @@ class Request extends Model
     }
 
     public function educationType(): BelongsTo { return $this->belongsTo(TypeOfEducation::class, 'matrix_num', 'id'); }
+
+    public static function generateNextReqId(string $prefix): array
+    {
+        if ($prefix === 'ЮНГ') {
+            $maxGlobal = self::where('req_id', 'LIKE', '%-ЮНГ')->max('req_number');
+        } else {
+            $maxGlobal = self::where(function ($q) {
+                $q->where('req_id', 'LIKE', '%-ЮЛ')->orWhere('req_id', 'LIKE', '%-ФЛ');
+            })->max('req_number');
+        }
+        $nextGlobalNumber = $maxGlobal ? (int) $maxGlobal + 1 : 1;
+
+        $maxPrefixNumber = (int) \Illuminate\Support\Facades\DB::table('requests')
+            ->where('req_id', 'LIKE', "%-{$prefix}")
+            ->selectRaw("MAX(CAST(NULLIF(split_part(req_id, '-', 1), '') AS INTEGER)) as max_num")
+            ->value('max_num');
+
+        $nextPrefixNumber = $maxPrefixNumber + 1;
+        $reqId = "{$nextPrefixNumber}-{$prefix}";
+
+        while (\Illuminate\Support\Facades\DB::table('requests')->where('req_id', $reqId)->exists()) {
+            $nextPrefixNumber++;
+            $nextGlobalNumber++;
+            $reqId = "{$nextPrefixNumber}-{$prefix}";
+        }
+
+        return [
+            'req_number' => $nextGlobalNumber,
+            'req_id'     => $reqId,
+        ];
+    }
+
 }

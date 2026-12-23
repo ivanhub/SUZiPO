@@ -50,7 +50,8 @@ class RequestEmployee extends Model
         'reissue_period',
         'status',
         'warning_type',
-        'warning_message'
+        'warning_message',
+        'is_eisot'
     ];
 
     protected $casts = [
@@ -60,6 +61,7 @@ class RequestEmployee extends Model
         'distance_learning_date' => 'date',
         'fulltime_learning_date' => 'date',
         'document_issue_date' => 'date',
+        'is_eisot' => 'boolean',
     ];
 
  /**

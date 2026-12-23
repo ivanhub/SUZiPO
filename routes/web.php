@@ -36,6 +36,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\AppDemandController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\EisotNormController;
 
 use App\Http\Controllers\TeacherIncapacityPeriodController;
 use App\Http\Controllers\ScheduleController;
@@ -234,6 +235,20 @@ Route::get('/protocols/{id}/json', [ProtocolController::class, 'getJson'])->name
 Route::get('/protocols/{id}/report/create', [ProtocolController::class, 'createReport'])->name('protocols.report.create');
 //Route::post('/protocols/export-excel', [ProtocolController::class, 'exportExcel'])->name('protocols.export-excel');
 Route::post('/protocols/report/store', [ProtocolController::class, 'storeReport'])->name('protocols.report.store');
+Route::post('/protocols/{id}/create-child-eisot', [ProtocolController::class, 'createChildEisotProtocol'])
+    ->name('protocols.create-child-eisot');
+
+Route::get('/protocols/{id}/export-mintrud', [ProtocolController::class, 'exportMintrudTemplate'])
+    ->name('protocols.export-mintrud');
+
+Route::post('/protocols/import-mintrud', [ProtocolController::class, 'importMintrudRegistry'])
+    ->name('protocols.import-mintrud');
+
+Route::post('/protocols/{id}/import-test-results', [App\Http\Controllers\ProtocolController::class, 'importTestResults'])
+    ->name('protocols.import-test-results');
+
+
+
 
 // Поиск по номеру договора (Orders)
 Route::get('/api/orders/search', [ProtocolController::class, 'searchOrders'])->name('api.orders.search');
@@ -258,6 +273,13 @@ Route::prefix('matrices')->name('matrices.')->group(function () {
     Route::resource('dpo', MatrixDpoController::class)->parameters(['dpo' => 'matrixDpo']);
     Route::resource('ot', MatrixOtController::class)->parameters(['ot' => 'matrixOt']);
     Route::resource('po', MatrixPoController::class);
+});
+
+Route::prefix('eisot')->name('eisot.')->group(function () {
+    Route::get('/norms', [EisotNormController::class, 'index'])->name('norms.index');
+    Route::post('/norms/upload-init', [EisotNormController::class, 'uploadInit'])->name('norms.upload-init');
+    Route::post('/norms/import-step', [EisotNormController::class, 'importStep'])->name('norms.import-step');
+    Route::patch('/norms/{id}/toggle', [EisotNormController::class, 'toggleEisot'])->name('norms.toggle');
 });
 
 
