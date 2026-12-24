@@ -10,15 +10,20 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('requests', function (Blueprint $table) {
-            $table->integer('matrix_num')->nullable()->after('course_id');
-        });
+        // Добавляем колонку только если её ещё нет
+        if (!Schema::hasColumn('requests', 'matrix_num')) {
+            Schema::table('requests', function (Blueprint $table) {
+                $table->integer('matrix_num')->nullable()->after('course_id');
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('requests', function (Blueprint $table) {
-            $table->dropColumn('matrix_num');
-        });
+        if (Schema::hasColumn('requests', 'matrix_num')) {
+            Schema::table('requests', function (Blueprint $table) {
+                $table->dropColumn('matrix_num');
+            });
+        }
     }
 };
